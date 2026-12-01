@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic Architect Foundations Cheat Sheet</title>
+<style>
+:root {
+  --ink: #303030;
+  --heading: #303030;
+  --muted: #5b5b5b;
+  --rule: #d6d6d6;
+  --code-bg: #eeeeee;
+  --inline-code: #666666;
+  --accent: #1f5f9b;
+  --callout: #f2f2f2;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #fff;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.38;
+}
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 34px 40px;
+}
+h1, h2, h3 { color: var(--heading); line-height: 1.2; page-break-after: avoid; }
+h1 {
+  font-size: 22pt;
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--rule);
+}
+h2 {
+  font-size: 14pt;
+  margin: 0 0 7px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--rule);
+}
+h3 { font-size: 11pt; margin: 10px 0 4px; }
+p { margin: 5px 0; }
+strong { font-weight: 700; }
+em { color: var(--muted); }
+blockquote {
+  margin: 8px 0 12px;
+  padding: 7px 11px;
+  background: var(--callout);
+  border-left: 3px solid #999;
+  color: #424242;
+  break-inside: avoid;
+}
+blockquote p { margin: 0; }
+ul, ol { margin: 5px 0; padding-left: 22px; }
+li { margin: 2px 0; }
+li::marker { color: #666; }
+code {
+  color: var(--inline-code);
+  background: var(--code-bg);
+  border-radius: 3px;
+  padding: 1px 3px;
+  font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: .88em;
+}
+.section {
+  margin: 12px 0 24px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.columns {
+  column-count: 2;
+  column-gap: 20px;
+  column-rule: 1px solid #e2e2e2;
+  column-fill: auto;
+}
+.section h2 { break-after: avoid; }
+.principle-list { padding-left: 24px; }
+.principle-list li { margin: 3px 0; break-inside: avoid; }
+.summary {
+  border-left-color: var(--accent);
+  background: #edf3f8;
+}
+.summary strong { color: #194a72; }
+.study-pattern {
+  margin-top: 5px;
+  padding: 7px 9px;
+  background: #f5f5f5;
+  border: 1px solid var(--rule);
+  break-inside: avoid;
+}
+@media screen and (max-width: 760px) {
+  .page { padding: 20px 18px; }
+  .columns { column-count: 1; column-rule: 0; }
+}
+@page { size: A4; margin: 12mm 13mm; }
+@media print {
+  body { font-size: 9.2pt; }
+  .page { max-width: none; padding: 0; }
+  .columns { column-fill: auto; }
+  .section { break-inside: auto; page-break-inside: auto; margin: 9px 0 24px; }
+  h1 { font-size: 19pt; }
+  h2 { font-size: 12.5pt; }
+  h3 { font-size: 10pt; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Anthropic Architect Foundations</h1>
+<blockquote><p>A practical review sheet for designing reliable AI agents, tool integrations, extraction pipelines, and production workflows. The numbered principles map to the 134 study takeaways.</p></blockquote>
+
+<blockquote class="summary"><p><strong>Architecture in one line:</strong> Give each component a clear contract, pass forward only the context it needs, enforce important rules in deterministic code, and measure the complete workflow against realistic cases.</p></blockquote>
+
+<div class="columns">
+<section class="section">
+<h2>1. Multi-Agent Architecture</h2>
+<ol class="principle-list">
+<li value="1">Keep citation metadata separate from summaries so attribution survives every handoff.</li>
+<li value="2">Send concise synthesis with a claim-to-source index for efficient verification.</li>
+<li value="3">Persist structured state and a manifest so interrupted pipelines can resume.</li>
+<li value="4">Limit each subagent to role-relevant tools; excess options weaken selection.</li>
+<li value="5">Delegate goals and quality criteria, not rigid procedures.</li>
+<li value="6">Use iterative research: identify gaps, investigate them, then synthesize again.</li>
+<li value="7">Explicitly pass outputs between isolated subagents; context is not shared automatically.</li>
+<li value="8">Report uncertainty with its basis and distinguish settled from contested conclusions.</li>
+<li value="9">Preserve structured claim-to-source mappings during synthesis.</li>
+<li value="10">Include earlier findings in a subagent prompt or accessible state.</li>
+<li value="11">Have analysis agents report specific gaps for focused follow-up research.</li>
+<li value="12">Give synthesis agents the complete relevant findings in their invocation context.</li>
+<li value="13">In an agent loop, tool results return to context and inform the next decision.</li>
+<li value="14">Make human handoffs compact and structured: identity, diagnosis, impact, and action.</li>
+<li value="15">Compile customer details, relevant records, and the issue before escalation.</li>
+<li value="16">Escalate for a requested human, required policy exception, or blocked progress.</li>
+</ol>
+</section>
+
+<section class="section">
+<h2>2. Tool Design and MCP</h2>
+<ol class="principle-list">
+<li value="17">Split distinct operations when they require different parameters.</li>
+<li value="18">Show the complete consequential action in confirmation: content, destination, timing, and platform.</li>
+<li value="19">Accept the identifier users already have when it avoids needless lookup steps.</li>
+<li value="20">Describe parameter meaning and format precisely.</li>
+<li value="21">Turn raw confidence into a review decision with a reason.</li>
+<li value="22">Treat an empty successful result as valid data.</li>
+<li value="23">State tool intent and exclusions to distinguish similar actions.</li>
+<li value="24">Return actionable errors with type, recoverability, and next steps.</li>
+<li value="25">Use protocol errors for malformed calls; use tool-result errors for valid calls that fail.</li>
+<li value="26">When delivery is uncertain after a timeout, warn against retrying to avoid duplicate effects.</li>
+<li value="27">Include likely causes and practical troubleshooting advice.</li>
+<li value="28">Enforce mandatory policies in the tool or backend, not prompts alone.</li>
+<li value="29">Combine low-level steps that share an intermediate result; keep editorial approval separate.</li>
+<li value="30">Replace ambiguous general tools with purpose-specific input-output contracts.</li>
+<li value="31">Use hooks or backend checks to block prohibited actions before execution.</li>
+<li value="32">Include structured error category, retryability, and cause.</li>
+<li value="33">Return backend failures as tool results marked <code>isError: true</code>, not uncaught exceptions.</li>
+<li value="34">Mark permanent business failures non-retriable and explain them clearly.</li>
+<li value="35">Use structured output so agents can access values without parsing prose.</li>
+<li value="36">Allow coordinators to invoke <code>Task</code> for configured subagents.</li>
+</ol>
+</section>
+
+<section class="section">
+<h2>3. Conversation Management</h2>
+<ol class="principle-list">
+<li value="37">For ambiguity, make a reasonable contextual assumption, state it, and invite correction.</li>
+<li value="38">Use recent context by default; ask users to restate rarely needed older details.</li>
+<li value="39">Let the coordinator answer simple follow-ups from context it already has.</li>
+<li value="40">Store important entities and statuses in structured state outside the transcript.</li>
+<li value="41">After a tool failure, resolve what remains possible and honestly offer retry or escalation.</li>
+<li value="42">Before large calls, retain only fields relevant to the active task.</li>
+<li value="43">Acknowledge a human request while offering an immediately available resolution when appropriate.</li>
+<li value="44">Gather minimum account and case context before escalation.</li>
+<li value="45">Carry forward prior-session summaries, but refresh changing facts with new tool calls.</li>
+<li value="46">Pass the full conversation history on every API request when the API is stateless.</li>
+<li value="47">Remove semantic overlap by consolidating equivalent tool capabilities.</li>
+<li value="48">Document tool dependencies; IDs must come from authoritative results, never invention.</li>
+<li value="49">Name the error type and the next recovery action.</li>
+<li value="50">Ensure every orchestration exit ends in resolution or structured human escalation.</li>
+<li value="51">Drive the agent loop from API <code>stop_reason</code>: continue for tool use, stop for terminal reasons.</li>
+</ol>
+</section>
+
+<section class="section">
+<h2>4. Claude Code and Agent Workflow</h2>
+<ol class="principle-list">
+<li value="52">Use post-tool hooks for deterministic formatting such as Prettier.</li>
+<li value="53">Use direct execution for small, localized, low-risk changes.</li>
+<li value="54">Scope rules to relevant paths and file types to avoid irrelevant context.</li>
+<li value="55">For complex work, define normal behavior, edge cases, and performance expectations in tests first.</li>
+<li value="56">When conventions seem inconsistent, check whether expected memory or <code>CLAUDE.md</code> loaded.</li>
+<li value="57">MCP prompts appear as slash commands; arguments follow the command name.</li>
+<li value="58">For one-off work, point to exemplar files that show the local pattern.</li>
+<li value="59">Keep team MCP configuration in project <code>.mcp.json</code> and personal experiments in local <code>.claude.json</code>.</li>
+<li value="60">Import only domain-relevant standards into each package.</li>
+<li value="61">Use permissions for hard prohibitions, instructions for preferences, and hooks for deterministic enforcement.</li>
+<li value="62">Version reusable team workflows as project skills under <code>.claude/skills</code>.</li>
+<li value="63">Iterate against failing or expected test cases; concrete examples beat vague feedback.</li>
+<li value="64">Include timestamps or publication dates in research output to evaluate freshness.</li>
+<li value="65">Turn recurring detailed workflows into reusable commands or skills.</li>
+<li value="66">Choose direct execution when scope and edits are bounded and clear.</li>
+<li value="67">Plan first for broad architectural impact, uncertain dependencies, or irreversible consequences.</li>
+<li value="68">Map a large unfamiliar subsystem, then read selectively.</li>
+<li value="69">Parallelize independent investigations and synthesize their results.</li>
+<li value="70">Describe MCP capabilities, inputs, outputs, and when a tool beats built-ins.</li>
+<li value="71">Keep system instructions, tools, documents, and output budget within usable context.</li>
+<li value="72">Continue valid investigations while identifying changed files for targeted re-analysis.</li>
+<li value="73">Chain fixed review tasks and synthesize their separate outputs.</li>
+<li value="74">Use orchestrator-workers when subtasks vary and need adaptive delegation.</li>
+<li value="75">Use one comprehensive prompt when decomposition adds no measurable value.</li>
+<li value="76">Provide the minimum high-quality context needed for the current decision.</li>
+<li value="77">Use durable scratchpads or artifacts to preserve findings in long investigations.</li>
+<li value="78">Fork or start fresh when divergent work would contaminate active context.</li>
+<li value="79">Use concrete test failures to guide iterative repair.</li>
+<li value="80">For broad, subjective, high-risk work, analyze, propose, implement, then review.</li>
+<li value="81">Scale subagent use to task complexity.</li>
+<li value="82">Specify outcome, boundaries, acceptance criteria, and context in agent prompts.</li>
+<li value="83">Choose subagents dynamically to fit each query.</li>
+<li value="84">Run specialized analysis workers in parallel on independent source areas, then aggregate.</li>
+<li value="85">Locate code with focused search before reading whole files.</li>
+<li value="86">Make multi-part formatting or UI changes sequentially and verify each.</li>
+<li value="87">Plan architecture trade-offs and obtain approval before implementation.</li>
+<li value="88">For broad dependency upgrades, map imports, affected paths, breaking changes, and migration steps.</li>
+<li value="89">For open-ended legacy test work, map code and dependencies, prioritize risk, and revise the plan.</li>
+<li value="90">Configured MCP servers can expose multiple tools discovered at connection time.</li>
+<li value="91">When resuming, communicate repository changes made since the investigation paused.</li>
+<li value="92">If resumed understanding may be stale, re-analyze changed files specifically.</li>
+<li value="93">Use exploration and planning to reduce uncertainty before complex changes.</li>
+</ol>
+</section>
+
+<section class="section">
+<h2>5. Structured Data Extraction</h2>
+<ol class="principle-list">
+<li value="94">Pair a strict schema with normalization rules for inconsistent source formats.</li>
+<li value="95">Before automating, verify accuracy meets each downstream use case's risk tolerance.</li>
+<li value="96">Schema validity is necessary, not sufficient; values can still be semantically wrong.</li>
+<li value="97">Preserve source references alongside extracted fields when auditability matters.</li>
+<li value="98">Validate field-level rules and business constraints to catch impossible values.</li>
+<li value="99">Route low-confidence or ambiguous cases to human review.</li>
+<li value="100">Make legitimately absent fields optional to avoid pressuring models to fabricate.</li>
+<li value="101">When changing topics in a deep investigation, summarize findings and pass only needed context.</li>
+<li value="102">Use a tool schema that mirrors required structure and consume its structured result.</li>
+<li value="103">Audit a stratified random sample of high-confidence outputs for hidden errors.</li>
+<li value="104">Prefer strict schema-based tool output to free-form JSON in text.</li>
+<li value="105">Separate extraction, validation, normalization, and human review into explicit stages.</li>
+<li value="106">Design stable downstream schemas with explicit types, nullability, and formats.</li>
+<li value="107">Measure quality continuously on representative evaluation data.</li>
+<li value="108">Use source-grounded validation when unsupported plausible values are costly.</li>
+<li value="109">Chunk long documents when they exceed model context limits.</li>
+<li value="110">Retry only failed batch items; transform as needed and preserve IDs for reconciliation.</li>
+<li value="111">Use Batch API for cost-sensitive, non-urgent work; real-time requests for time-critical work.</li>
+<li value="112">Use few-shot examples to demonstrate normalization of varied expressions.</li>
+<li value="113">Cover varied document structures so equivalent information is found across formats.</li>
+<li value="114">Spend limited review capacity on low-confidence, ambiguous, or contradictory cases.</li>
+<li value="115">Run independent tasks in parallel within a coordinator response when safe.</li>
+</ol>
+</section>
+
+<section class="section">
+<h2>6. CI/CD and Operations</h2>
+<ol class="principle-list">
+<li value="116">Batch only when delayed results remain actionable.</li>
+<li value="117">Fork an analyzed session to compare approaches without repeating context gathering.</li>
+<li value="118">Use asynchronous or batch processing for independent jobs when latency permits.</li>
+<li value="119">Retain custom batch request IDs to reconcile results, failures, and retries.</li>
+<li value="120">Evaluate cost optimization together with latency and workflow requirements.</li>
+<li value="121">Use deterministic checks, linters, tests, and hooks for non-negotiable requirements.</li>
+<li value="122">Make model feedback actionable: issue, impact, evidence, and next step.</li>
+<li value="123">Reduce false positives in automated review so developers keep trusting the signal.</li>
+<li value="124">Separate blocking checks, such as security or tests, from advisory model feedback.</li>
+<li value="125">Use prompt caching for repeated stable context, not as a substitute for minimization.</li>
+<li value="126">Evaluate realistic task distributions: simple cases, edge cases, long conversations, and failures.</li>
+<li value="127">Monitor tool selection, retries, escalation quality, latency, token use, and completion rates.</li>
+<li value="128">Use Batch API only for independent single-request units of work.</li>
+<li value="129">Treat structured, continuation-ready human handoffs as a first-class outcome.</li>
+<li value="130">Verify each incremental change before starting the next.</li>
+<li value="131">Enforce permissions and authorization in the server or tool layer, never only in model instructions.</li>
+<li value="132">Scale reliability with structured state, explicit contracts, and measured evaluation.</li>
+</ol>
+</section>
+
+<section class="section">
+<h2>Additional Takeaways</h2>
+<ol class="principle-list">
+<li value="133"><strong>MCP resources for discovery:</strong> Expose content catalogs, such as issue summaries, documentation hierarchies, and database schemas, as MCP resources. This helps agents discover available information before exploratory tool calls, reducing unnecessary calls and context use in cross-system investigations.</li>
+<li value="134"><strong>Adaptive investigation:</strong> For unfamiliar intermittent API failures, dynamically create and revise investigation subtasks as evidence emerges across routing, middleware, business logic, and database layers. Adaptive investigation works better than a fixed sequence or premature complete plan when the likely fault path is unknown.</li>
+</ol>
+</section>
+
+<section class="section">
+<h2>Recall Pattern</h2>
+<p class="study-pattern"><strong>Scenario → Risk → Architectural control</strong></p>
+<p>Example: A model may follow a misleading prompt. A refund threshold therefore belongs in the tool or backend, not only in instructions.</p>
+<h3>Three architecture anchors</h3>
+<ul>
+<li><strong>Enforce:</strong> Put authorization and non-negotiable policies in deterministic server-side controls.</li>
+<li><strong>Preserve:</strong> Carry structured state, provenance, and explicit contracts across tools, agents, and retries.</li>
+<li><strong>Evaluate:</strong> Measure realistic end-to-end cases continuously, including failures, latency, cost, and escalation.</li>
+</ul>
+</section>
+</div>
+</main>
+</body>
+</html>
