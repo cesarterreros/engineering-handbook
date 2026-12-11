@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend Scenario Interview Prep Sheet</title>
+<style>
+  :root {
+    --accent: #2b6cb0;
+    --accent2: #6b46c1;
+    --accent3: #2f855a;
+    --accent4: #c05621;
+    --accent5: #b83280;
+    --accent6: #2c7a7b;
+    --accent7: #4a5568;
+    --bg: #ffffff;
+    --code-bg: #f4f5f7;
+    --border: #d9dee4;
+    --text: #1a202c;
+    --muted: #5a6675;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text);
+    margin: 0;
+    padding: 18px 22px;
+    background: var(--bg);
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 4px;
+    color: var(--accent);
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 6px;
+  }
+  .subtitle { color: var(--muted); font-size: 10px; margin-bottom: 14px; }
+  h2 {
+    font-size: 14px;
+    margin: 0 0 8px;
+    padding: 5px 8px;
+    color: #fff;
+    background: var(--sec, var(--accent));
+    border-radius: 4px;
+  }
+  h3 {
+    font-size: 12px;
+    margin: 0 0 3px;
+    color: var(--sec, var(--accent));
+  }
+  .sec-sql    { --sec: var(--accent); }
+  .sec-async  { --sec: var(--accent2); }
+  .sec-prod   { --sec: #c53030; }
+  .sec-mw     { --sec: var(--accent4); }
+  .sec-api    { --sec: #3c366b; }
+  .sec-solid  { --sec: var(--accent3); }
+  .sec-ef     { --sec: var(--accent2); }
+  .sec-ai     { --sec: var(--accent5); }
+  .sec-pat    { --sec: var(--accent6); }
+  .sec-test   { --sec: var(--accent3); }
+  .sec-rapid  { --sec: var(--accent7); }
+  .columns {
+    column-count: 2;
+    column-gap: 16px;
+  }
+  .card {
+    break-inside: avoid;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .card .a { margin-top: 2px; }
+  .label { font-weight: 700; color: var(--sec, var(--accent)); }
+  p { margin: 3px 0; }
+  ul, ol { margin: 3px 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  code {
+    font-family: "Cascadia Code", Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin: 4px 0;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 9.5px;
+    line-height: 1.35;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  blockquote {
+    margin: 5px 0;
+    padding: 5px 9px;
+    border-left: 3px solid var(--sec, var(--accent));
+    background: #f8fafc;
+    font-style: italic;
+    color: #2d3748;
+  }
+  .framework {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 5px;
+    padding: 7px 10px;
+    margin-bottom: 14px;
+    background: #f7fafc;
+  }
+  .steps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .steps span {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 9.5px;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+  .steps i { color: var(--muted); font-style: normal; align-self: center; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0;
+    font-size: 9.5px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 3px 5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--code-bg); }
+  .key { font-weight: 700; color: var(--sec, var(--accent)); white-space: nowrap; }
+  .src { font-size: 8.5px; color: var(--muted); }
+  .src a { color: var(--muted); }
+  section { margin-bottom: 10px; }
+  .wide { column-span: all; }
+  @media print {
+    body { padding: 0; font-size: 10px; }
+    h2, .tag, th, .steps span { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Backend Scenario Interview Prep Sheet</h1>
+<div class="subtitle">SQL optimization &middot; Async &amp; threading &middot; Production issues &middot; Middleware &middot; API versioning &middot; SOLID &middot; EF Core &middot; Agentic AI &middot; Observer &middot; CQRS &middot; Unit testing &mdash; condensed high-value answers</div>
+
+<div class="framework">
+  <b>Scenario framework</b> &mdash; use it consistently for every production or design question:
+  <div class="steps">
+    <span>Clarify impact</span><i>&rarr;</i><span>Measure</span><i>&rarr;</i><span>Isolate</span><i>&rarr;</i><span>Fix root cause</span><i>&rarr;</i><span>Validate</span><i>&rarr;</i><span>Prevent recurrence</span>
+  </div>
+  <p style="margin-top:5px">For SQL Server, clustered indexes determine physical row order, while nonclustered indexes are separate structures; well-designed indexes reduce I/O and resource consumption.
+  <span class="src">[<a href="https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described?view=sql-server-ver17">learn.microsoft</a>]</span></p>
+</div>
+
+<!-- ============================ SQL OPTIMIZATION ============================ -->
+<section class="sec-sql">
+<h2>SQL Optimization</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: How do you optimize a slow SQL query?</h3>
+    <p class="a">I <b>measure first</b> with query duration, execution plan, rows read, CPU, I/O, and wait statistics. Then I look for full table scans, missing or unused indexes, non-sargable predicates, excessive joins, large sorts, N+1 queries, and selecting more columns than needed.</p>
+    <p class="label">Practical fixes</p>
+    <ul>
+      <li>Add an index for frequent filter, join, sort, or grouping columns.</li>
+      <li>Use <code>EXPLAIN ANALYZE</code> in PostgreSQL or the actual execution plan in SQL Server.</li>
+      <li>Select only required columns; avoid <code>SELECT *</code>.</li>
+      <li>Paginate large result sets.</li>
+      <li>Avoid functions on indexed columns in <code>WHERE</code>, such as <code>WHERE UPPER(email) = ...</code>, unless there is a matching functional index.</li>
+      <li>Batch inserts/updates instead of row-by-row operations.</li>
+      <li>Cache stable reference data when appropriate.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Q: Clustered vs. non-clustered index?</h3>
+    <table>
+      <tr><th>Type</th><th>SQL Server behavior</th><th>Best use</th></tr>
+      <tr><td class="key">Clustered</td><td>Determines the physical order of table rows; only one per table</td><td>Primary key or the column most often used for range/range-like retrieval</td></tr>
+      <tr><td class="key">Non-clustered</td><td>Separate structure containing index keys and row locators; multiple allowed</td><td>Frequent lookups, filters, joins, and covering-index scenarios</td></tr>
+    </table>
+    <p>A clustered index sorts and stores the actual data rows by its key; a nonclustered index has a separate structure from the data rows. Included columns can make a nonclustered index <b>covering</b>, allowing the query to be satisfied without accessing the base table.
+    <span class="src">[<a href="https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described?view=sql-server-ver17">learn.microsoft</a>]</span></p>
+    <p class="label">Example</p>
+<pre><code>CREATE NONCLUSTERED INDEX IX_Orders_CustomerId_CreatedAt
+ON Orders (CustomerId, CreatedAt DESC)
+INCLUDE (OrderStatus, TotalAmount);</code></pre>
+    <p>Supports queries filtering by customer, ordering by creation date, and returning status/total without reading the full row.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: When would an index hurt performance?</h3>
+    <p class="a">Indexes speed reads but add cost to <b>writes</b> because every insert, update, or delete may need to maintain index structures. Too many indexes also consume storage and can confuse the optimizer. I would index based on real query patterns, monitor index usage, and avoid indexing low-selectivity columns by themselves.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ ASYNC & THREADING ============================ -->
+<section class="sec-async">
+<h2>Async and Threading</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: Synchronous vs. asynchronous code?</h3>
+    <p class="a">Synchronous code <b>blocks</b> the calling thread until work completes. Asynchronous code <b>releases</b> the thread while waiting for I/O&mdash;such as database, HTTP, or file operations&mdash;allowing the server to handle other requests. Async improves scalability for I/O-bound work; it does not automatically make CPU-bound work faster.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: Async vs. parallel?</h3>
+    <p class="a"><b>Async</b> is about non-blocking waiting, especially for I/O. <b>Parallelism</b> is about doing CPU-bound work simultaneously across multiple cores. Calling three APIs concurrently is async; processing 10,000 images across CPU cores is parallelism.</p>
+<pre><code>// Async: non-blocking I/O
+var userTask = userService.GetUserAsync(userId);
+var ordersTask = orderService.GetOrdersAsync(userId);
+
+await Task.WhenAll(userTask, ordersTask);</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Q: What causes a deadlock?</h3>
+    <p class="a">Two or more threads or transactions each hold a resource the other needs, so none can proceed. In databases, it commonly happens when transactions lock rows or tables <b>in different orders</b>.</p>
+    <p class="label">How I prevent it</p>
+    <ul>
+      <li>Access tables and rows in a consistent order.</li>
+      <li>Keep transactions short.</li>
+      <li>Avoid user interaction or external calls inside a transaction.</li>
+      <li>Use indexes to reduce lock scope.</li>
+      <li>Catch deadlock errors and retry with bounded attempts.</li>
+      <li>Use optimistic concurrency when contention is low.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Q: What is async deadlock in C#?</h3>
+    <p class="a">It can occur when asynchronous code is blocked synchronously, such as calling <code>.Result</code> or <code>.Wait()</code> on a task in a context that expects the original thread to return. I avoid this by using <code>async</code>/<code>await</code> consistently from the entry point and never blocking on async code.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ PRODUCTION ISSUES ============================ -->
+<section class="sec-prod">
+<h2>Production Issue Handling</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: Production is slow, but no errors, no environment issue, logs look normal. What do you do?</h3>
+    <p class="a">I would not assume the system is healthy just because there are no errors. I would:</p>
+    <ol>
+      <li>Identify the affected endpoint, users, region, traffic pattern, and latency percentiles.</li>
+      <li>Compare current p95/p99 latency with a baseline.</li>
+      <li>Use distributed tracing to see where time is spent: application, database, serialization, authentication, gateway, or external call.</li>
+      <li>Profile the application for CPU hotspots, lock contention, GC pressure, and thread starvation.</li>
+      <li>Check database connection pools, locks, slow queries, execution plans, index usage, and query counts.</li>
+      <li>Look for N+1 queries, large payloads, missing caching, inefficient loops, or synchronous blocking.</li>
+      <li>Fix the highest-impact measured bottleneck, then validate with traces, metrics, and load testing.</li>
+    </ol>
+    <p class="label">Interview answer</p>
+    <blockquote>&ldquo;No errors does not mean no performance issue. I would start by measuring p95 and p99 latency and tracing a slow request end to end. If the trace shows database time, I would inspect query plans, indexes, locks, and query count. If it shows application time, I would profile CPU, memory, and thread usage. Common root causes are N+1 queries, missing indexes, lock contention, connection-pool exhaustion, inefficient serialization, or missing caching. I would fix the measured bottleneck, verify the improvement, and add monitoring to prevent regression.&rdquo;</blockquote>
+  </div>
+
+  <div class="card">
+    <h3>Q: The application is slow only for one customer. What do you check?</h3>
+    <p class="a">That customer&rsquo;s data volume, query parameters, permissions, feature flags, payload size, and whether their requests hit a different data partition or tenant. I would reproduce their request shape with realistic data and trace it separately from aggregate metrics.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: CPU is high, but database usage is low. What do you check?</h3>
+    <p class="a">I would profile the application. Likely causes: inefficient algorithms, excessive serialization, regex backtracking, large in-memory processing, thread contention, or garbage-collection pressure. I would optimize the hot path, batch work, paginate data, cache expensive computations, or move heavy processing to a background worker.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: Memory grows over time and the service eventually restarts. What do you do?</h3>
+    <p class="a">Inspect heap growth, GC frequency, allocation rate, and memory snapshots. Look for caches without eviction, static collections, event-handler leaks, unclosed resources, or large objects retained in memory. Fix the retention cause, add cache limits/TTLs, and alert on memory growth and GC pauses.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ MIDDLEWARE ============================ -->
+<section class="sec-mw">
+<h2>Middleware</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: What is middleware and why do you use it?</h3>
+    <p class="a">Code that runs in the request/response pipeline before and/or after the application handles a request. Used for <b>cross-cutting concerns</b> that should not be duplicated inside controllers or business services.</p>
+    <p class="label">Common uses</p>
+    <ul>
+      <li>Authentication and authorization.</li>
+      <li>Logging and correlation IDs.</li>
+      <li>Exception handling.</li>
+      <li>Request/response validation.</li>
+      <li>Rate limiting.</li>
+      <li>Caching headers.</li>
+      <li>CORS.</li>
+      <li>Performance timing.</li>
+      <li>Request body enrichment or transformation.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>C# example &mdash; request timing</h3>
+<pre><code>public class RequestTimingMiddleware
+{
+    private readonly RequestDelegate _next;
+    private readonly ILogger&lt;RequestTimingMiddleware&gt; _logger;
+
+    public RequestTimingMiddleware(
+        RequestDelegate next,
+        ILogger&lt;RequestTimingMiddleware&gt; logger)
+    {
+        _next = next;
+        _logger = logger;
+    }
+
+    public async Task InvokeAsync(HttpContext httpContext)
+    {
+        var stopwatch = Stopwatch.StartNew();
+
+        await _next(httpContext);
+
+        stopwatch.Stop();
+        _logger.LogInformation(
+            "Request {Path} completed in {ElapsedMilliseconds} ms",
+            httpContext.Request.Path,
+            stopwatch.ElapsedMilliseconds);
+    }
+}</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Q: How do you decide whether logic belongs in middleware?</h3>
+    <p class="a">Only when it applies broadly to requests and is infrastructure-oriented. Business rules belong in services; controller-specific validation belongs closer to the API layer. I keep middleware thin, ordered carefully, and testable.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ API VERSIONING ============================ -->
+<section class="sec-api">
+<h2>API Versioning</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: Why version an API?</h3>
+    <p class="a">API versioning lets me evolve an interface <b>without silently breaking existing consumers</b>. I first try backward-compatible changes&mdash;adding optional fields, adding endpoints, or tolerating unknown fields&mdash;and introduce a new version <b>only for breaking changes</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: Compare versioning approaches.</h3>
+    <table>
+      <tr><th>Approach</th><th>Example</th><th>Benefits</th><th>Drawbacks</th></tr>
+      <tr><td class="key">URI path</td><td><code>GET /v1/orders</code></td><td>Visible, easy to route and cache</td><td>URL changes can be considered less resource-pure</td></tr>
+      <tr><td class="key">Header/media type</td><td><code>Accept: application/vnd.company.order.v2+json</code></td><td>Keeps stable URLs; supports content negotiation</td><td>Less visible and harder to debug</td></tr>
+      <tr><td class="key">Query parameter</td><td><code>GET /orders?api-version=2</code></td><td>Easy to test</td><td>Can interfere with caching and resource semantics</td></tr>
+      <tr><td class="key">Custom header</td><td><code>X-API-Version: 2</code></td><td>Simple to implement</td><td>Non-standard and less discoverable</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Q: What is your preferred strategy?</h3>
+    <p class="a">For public HTTP APIs, I usually prefer <b>URI versioning for major breaking versions</b>, such as <code>/v1</code> and <code>/v2</code>, because it is explicit and easy to operate. For minor, compatible changes, I evolve the existing version and use contract tests plus clear deprecation documentation. I avoid versioning every small change.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: How do you retire an API version?</h3>
+    <p class="a">I publish a deprecation policy, return deprecation headers or warnings, monitor usage by consumer and version, give a realistic migration window, and keep the old version available until the agreed sunset date. I would <b>never remove a version without usage data and communication</b>.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ SOLID ============================ -->
+<section class="sec-solid">
+<h2>SOLID Principles</h2>
+<div class="card">
+  <table>
+    <tr><th>Principle</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td class="key"><b>S</b>ingle Responsibility</td><td>A class should have one reason to change</td><td>Separate <code>OrderCalculator</code>, <code>OrderRepository</code>, and <code>EmailNotifier</code></td></tr>
+    <tr><td class="key"><b>O</b>pen/Closed</td><td>Extend behavior without modifying stable code</td><td>Add a new payment provider by implementing <code>IPaymentGateway</code></td></tr>
+    <tr><td class="key"><b>L</b>iskov Substitution</td><td>A subclass must be usable anywhere its base type is expected</td><td>A <code>RefundablePayment</code> must satisfy the <code>Payment</code> contract</td></tr>
+    <tr><td class="key"><b>I</b>nterface Segregation</td><td>Do not force clients to depend on unused methods</td><td>Split large <code>IUserOperations</code> into focused interfaces</td></tr>
+    <tr><td class="key"><b>D</b>ependency Inversion</td><td>Depend on abstractions, not concrete classes</td><td><code>OrderService</code> depends on <code>IPaymentGateway</code>, not Stripe directly</td></tr>
+  </table>
+  <p class="label">Interview answer</p>
+  <blockquote>&ldquo;I use SOLID to keep code testable and adaptable, but pragmatically. For example, an order service should depend on an <code>IPaymentGateway</code> abstraction rather than a Stripe SDK. That lets me inject a mock in tests or replace Stripe later without changing business logic. I avoid creating unnecessary interfaces or layers when a simple, stable class is clearer.&rdquo;</blockquote>
+</div>
+</section>
+
+<!-- ============================ ENTITY FRAMEWORK ============================ -->
+<section class="sec-ef">
+<h2>Entity Framework</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: What does <code>AsNoTracking()</code> do?</h3>
+    <p class="a">Tells EF Core not to track returned entities in its change tracker. Useful for read-only queries because it avoids change-tracking overhead; modified no-tracking entities will not be detected or saved by <code>SaveChanges()</code>.
+    <span class="src">[<a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.entityframeworkqueryableextensions.asnotracking?view=efcore-9.0">learn.microsoft</a>]</span></p>
+<pre><code>var orders = await dbContext.Orders
+    .AsNoTracking()
+    .Where(order =&gt; order.CustomerId == customerId)
+    .Select(order =&gt; new OrderSummaryDto
+    {
+        OrderId = order.Id,
+        CreatedAt = order.CreatedAt,
+        TotalAmount = order.TotalAmount
+    })
+    .ToListAsync();</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Q: When should you <i>not</i> use <code>AsNoTracking()</code>?</h3>
+    <p class="a">When you intend to modify the entity and persist those changes through the same DbContext. Also be careful with <b>identity resolution</b>: no-tracking queries do not perform it, so the same database row referenced in multiple places can become separate object instances.
+    <span class="src">[<a href="https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying">learn.microsoft</a>]</span></p>
+  </div>
+
+  <div class="card">
+    <h3>Q: How do you avoid N+1 queries in EF Core?</h3>
+    <p class="a">Projection, eager loading with <code>Include</code>, or explicit batching. For read-only APIs, I often project directly into DTOs so EF retrieves only required columns.</p>
+<pre><code>var orders = await dbContext.Orders
+    .AsNoTracking()
+    .Where(order =&gt; order.CustomerId == customerId)
+    .Select(order =&gt; new OrderDto
+    {
+        OrderId = order.Id,
+        TotalAmount = order.TotalAmount,
+        ItemCount = order.Items.Count()
+    })
+    .ToListAsync();</code></pre>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ AGENTIC AI ============================ -->
+<section class="sec-ai">
+<h2>Agentic AI</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: What is agentic AI?</h3>
+    <p class="a">AI that can pursue a goal through multiple steps: understand a task, plan, use tools, read/edit files, run commands or tests, observe results, and iterate. It differs from a single prompt-response because the agent can take action across a workflow while the human reviews important decisions.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: How have you used GitHub Copilot in a project?</h3>
+    <p class="a">Code completion, explaining unfamiliar code, generating unit tests, refactoring, and reviewing implementation options. In <b>agent mode</b>, it can take a higher-level task, decide which files to change, make edits, and run commands iteratively until the task is complete.
+    <span class="src">[<a href="https://docs.github.com/en/copilot.md">docs.github</a>]</span></p>
+    <p class="label">Example prompt</p>
+    <blockquote>&ldquo;Implement an order-status endpoint in ASP.NET Core. Use the existing <code>IOrderRepository</code> abstraction, add validation, return proper HTTP status codes, add unit tests using xUnit and Moq, and do not modify the database schema.&rdquo;</blockquote>
+  </div>
+
+  <div class="card">
+    <h3>Q: How have you used Claude in a project?</h3>
+    <p class="a">Requirements analysis, architecture discussion, generating test cases, reviewing code for edge cases, explaining legacy code, and drafting implementation plans. GitHub also supports third-party coding agents, including Anthropic&rsquo;s Claude coding agent, which can work asynchronously on development tasks and can be powered through an existing Copilot subscription.
+    <span class="src">[<a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-third-party-coding-agents">docs.github</a>]</span></p>
+  </div>
+
+  <div class="card">
+    <h3>Q: How do you use AI safely in production work?</h3>
+    <p class="a">I treat AI output as a <b>draft</b>, not a final implementation. I review generated code for correctness, security, performance, licensing, and adherence to team standards. I never paste secrets, customer data, or proprietary code into tools that are not approved. I validate with tests, code review, static analysis, and staging verification.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: What is SDD?</h3>
+    <p class="a"><b>Spec-Driven Development</b>: define what to build and why in a specification, then use that specification to drive planning, task creation, implementation, and verification. GitHub Spec Kit&rsquo;s core workflow is <b>Specify &rarr; Plan &rarr; Tasks &rarr; Implement &rarr; Converge</b>, with review gates after specification and planning.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: How would you use an agentic workflow in a real project?</h3>
+    <p class="a">For a new feature, I would write acceptance criteria and constraints first, have the agent create a technical plan and task breakdown, review both, then let it implement tasks incrementally. I would require tests, run the test suite, review the diff, and verify the result against the original specification before merging. The agent accelerates implementation; the <b>engineer remains accountable</b> for architecture, security, quality, and business correctness.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ OBSERVER & CQRS ============================ -->
+<section class="sec-pat">
+<h2>Observer Pattern &amp; CQRS</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: What is the Observer pattern?</h3>
+    <p class="a">Defines a <b>one-to-many</b> dependency: when a subject changes state, all registered observers are notified. It decouples the producer of an event from consumers.</p>
+    <p><span class="label">Example:</span> When an order is placed, an <code>OrderService</code> publishes an <code>OrderPlaced</code> event. Email, inventory, analytics, and notification services subscribe independently.</p>
+    <p class="label">Interview answer</p>
+    <blockquote>&ldquo;I use Observer when multiple components need to react to the same event without the publisher knowing their details. In a microservices system, this often becomes event-driven integration through a message broker. The tradeoff is eventual consistency and the need for idempotent consumers.&rdquo;</blockquote>
+  </div>
+
+  <div class="card">
+    <h3>Q: What is CQRS?</h3>
+    <p class="a">Separates <b>commands</b>, which change state, from <b>queries</b>, which read state. Commands go through a write model and business rules; queries use a read model optimized for the UI or reporting needs.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: When would you use CQRS?</h3>
+    <p class="a">When read and write workloads differ significantly, when the read model needs a different shape, or when scalability requirements justify separate models. I would <b>not</b> use it by default because it adds eventual consistency, infrastructure, and maintenance complexity.</p>
+    <p><span class="label">Example:</span> In an e-commerce system, <code>PlaceOrder</code> is a command that validates inventory and payment. <code>GetOrderHistory</code> is a query that reads from a denormalized read model optimized for fast customer-facing searches.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ UNIT TESTING ============================ -->
+<section class="sec-test">
+<h2>Unit Testing and Mocking</h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Q: What is unit testing?</h3>
+    <p class="a">A unit test verifies a small piece of logic in isolation, usually a class or method, without depending on real databases, networks, file systems, or external services. It should be <b>fast, repeatable, deterministic, and independent</b>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: What is mocking?</h3>
+    <p class="a">Replacing an external dependency with a controlled test double so I can verify interactions and simulate outcomes. I mock <b>boundaries</b> such as repositories, HTTP clients, message publishers, clocks, and payment gateways&mdash;not internal implementation details.</p>
+  </div>
+
+  <div class="card">
+    <h3>Q: What should you not mock?</h3>
+    <p class="a">Value objects, simple domain logic, DTOs, and implementation details. Over-mocking makes tests brittle because they verify how code works internally rather than the behavior it should deliver.</p>
+  </div>
+
+  <div class="card">
+    <h3>C# example &mdash; xUnit + Moq</h3>
+<pre><code>public class OrderServiceTests
+{
+    [Fact]
+    public async Task CreateOrderAsync_ShouldChargePaymentGateway()
+    {
+        var paymentGatewayMock = new Mock&lt;IPaymentGateway&gt;();
+        var order = new CreateOrderRequest
+        {
+            CustomerId = 42,
+            Items = new List&lt;OrderItem&gt;
+            {
+                new OrderItem { UnitPrice = 100m, Quantity = 2 }
+            }
+        };
+
+        paymentGatewayMock
+            .Setup(gateway =&gt; gateway.ChargeAsync(
+                42,
+                200m,
+                It.IsAny&lt;CancellationToken&gt;()))
+            .ReturnsAsync(new PaymentResult { IsSuccessful = true });
+
+        var orderService = new OrderService(paymentGatewayMock.Object);
+
+        var result = await orderService.CreateOrderAsync(
+            order,
+            CancellationToken.None);
+
+        Assert.True(result.IsSuccessful);
+        paymentGatewayMock.Verify(
+            gateway =&gt; gateway.ChargeAsync(
+                42,
+                200m,
+                It.IsAny&lt;CancellationToken&gt;()),
+            Times.Once);
+    }
+}</code></pre>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ RAPID ANSWERS ============================ -->
+<section class="sec-rapid">
+<h2>Final Rapid Answers</h2>
+<div class="card">
+  <table>
+    <tr><th style="width:22%">Topic</th><th>One-line interview answer</th></tr>
+    <tr><td class="key">ACID</td><td>Transactions are atomic, consistent, isolated, and durable</td></tr>
+    <tr><td class="key">SOLID</td><td>Design principles for maintainable, testable, extensible code</td></tr>
+    <tr><td class="key">Microservices</td><td>Independently deployable services aligned to business capabilities</td></tr>
+    <tr><td class="key">Saga</td><td>Sequence of local transactions with compensating actions</td></tr>
+    <tr><td class="key">REST</td><td>Resource-oriented HTTP APIs using standard methods and status codes</td></tr>
+    <tr><td class="key">API versioning</td><td>Evolve APIs without breaking existing consumers; prefer compatible changes first</td></tr>
+    <tr><td class="key">SQL optimization</td><td>Measure the plan, fix the dominant cost, and validate with real data</td></tr>
+    <tr><td class="key">Clustered index</td><td>Determines physical row order; one per SQL Server table</td></tr>
+    <tr><td class="key">Non-clustered index</td><td>Separate index structure; useful for targeted lookups and covering queries</td></tr>
+    <tr><td class="key">Async</td><td>Non-blocking waiting, especially for I/O</td></tr>
+    <tr><td class="key">Parallelism</td><td>Concurrent CPU-bound execution across cores</td></tr>
+    <tr><td class="key">Deadlock</td><td>Circular waiting for resources; prevent with consistent ordering and short transactions</td></tr>
+    <tr><td class="key">Middleware</td><td>Cross-cutting request/response pipeline logic</td></tr>
+    <tr><td class="key"><code>AsNoTracking()</code></td><td>Read-only EF query optimization that disables change tracking</td></tr>
+    <tr><td class="key">Agentic AI</td><td>AI that plans, uses tools, edits code, runs commands, and iterates</td></tr>
+    <tr><td class="key">Copilot agent mode</td><td>Takes a task, edits files, runs commands, and iterates in the IDE</td></tr>
+    <tr><td class="key">Claude agent</td><td>Third-party coding agent that can work asynchronously on GitHub tasks</td></tr>
+    <tr><td class="key">Observer</td><td>Publishers notify multiple subscribers without knowing their details</td></tr>
+    <tr><td class="key">CQRS</td><td>Separate write commands from optimized read queries</td></tr>
+    <tr><td class="key">Mocking</td><td>Replace external dependencies to isolate and control unit tests</td></tr>
+  </table>
+</div>
+</section>
+
+<!-- ============================ CLOSING ============================ -->
+<div class="framework">
+  <b>Best closing framework</b> &mdash; for any production or coding question, say:
+  <blockquote>&ldquo;First, I clarify the impact and define what &lsquo;slow&rsquo; or &lsquo;broken&rsquo; means using metrics. Then I isolate the layer with tracing and profiling. Once I identify the root cause, I make the smallest safe fix, validate it with tests and realistic load, and add monitoring or a regression guard so it does not happen again.&rdquo;</blockquote>
+  <p>This demonstrates engineering maturity: you do not guess, over-engineer, or optimize without evidence.</p>
+</div>
+
+</body>
+</html>

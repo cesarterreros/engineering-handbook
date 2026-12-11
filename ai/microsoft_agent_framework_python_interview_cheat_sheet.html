@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Microsoft Agent Framework + Python — Senior Interview Cheat Sheet</title>
+  <style>
+    :root { --fg:#111; --muted:#555; --accent:#0b5fff; --bg:#fff; --codebg:#f6f8fa; --border:#ddd; --warn:#b45309; --ok:#047857; }
+    body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--fg); background:var(--bg); margin:0; }
+    header { padding:28px 34px; border-bottom:1px solid var(--border); }
+    h1 { margin:0 0 8px 0; font-size:28px; color:blue; }
+    .subtitle { color:var(--muted); margin:0; line-height:1.4; }
+    main { padding:22px 34px 60px; max-width: 1100px; }
+    h2 { margin-top:30px; padding-top:10px; border-top:1px solid var(--border); color:blue; }
+    h3 { margin-top:20px; color:blue; }
+    h4 { margin-top:14px; color:blue; }
+    p, li { line-height:1.5; }
+    code, pre { font-family: "Cascadia Code","Cascadia Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace; }
+    p code, li code, td code, h1 code, h2 code, h3 code, h4 code, summary code {
+      background:var(--codebg); color:#0b216f; padding:1px 5px; border-radius:4px; font-size:0.92em;
+    }
+    pre {
+      background:#1e1e1e; color:#d4d4d4; padding:14px 16px; overflow:auto; border-radius:8px;
+      border:1px solid #333; font-size:13.5px; line-height:1.5; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    pre code { background:transparent; color:inherit; padding:0; border:0; font-size:inherit; }
+    pre.cmd { background:#000; color:#c0c0c0; border:1px solid #808080; font-family:"Consolas","Lucida Console",monospace; border-radius:4px; padding:0; overflow:hidden; }
+    pre.cmd::before { content:"Terminal"; display:block; background:#c0c0c0; color:#000; font-family:"Segoe UI",Tahoma,sans-serif; font-size:12px; padding:3px 8px; border-bottom:1px solid #808080; }
+    pre.cmd code { display:block; padding:12px 14px; color:#c0c0c0; overflow:auto; }
+    .callout { border-left: 4px solid var(--accent); background:#f3f7ff; padding:10px 14px; border-radius:8px; margin:12px 0; }
+    .warn { border-left: 4px solid var(--warn); background:#fff7ed; padding:10px 14px; border-radius:8px; margin:12px 0; }
+    .tip { border-left: 4px solid var(--ok); background:#ecfdf5; padding:10px 14px; border-radius:8px; margin:12px 0; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+    .box { border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+    .box h4 { margin-top:0; }
+    .muted { color:var(--muted); }
+    table { border-collapse:collapse; width:100%; margin:10px 0; font-size:14px; }
+    th, td { border:1px solid var(--border); padding:6px 9px; text-align:left; vertical-align:top; }
+    th { background:#eef3ff; }
+    details { border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:8px 0; }
+    details[open] { background:#fafbff; }
+    summary { cursor:pointer; font-weight:600; }
+    .toc a { color:var(--accent); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .toc ol { columns:2; }
+    .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; background:#eef3ff; color:#0b216f; margin-left:6px; vertical-align:middle; }
+    @media (max-width: 800px) { .grid { grid-template-columns:1fr; } .toc ol { columns:1; } }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      a { color: inherit; text-decoration: none; }
+      /* No shadow/clipping in print: Chrome/Edge rasterize shadowed boxes into tiles,
+         and PDF viewers draw thin white seams between those tiles. */
+      pre { white-space: pre-wrap; word-break: break-word; page-break-inside: avoid;
+            box-shadow: none !important; overflow: visible !important; }
+      pre.cmd { overflow: visible !important; }
+      .grid { grid-template-columns: 1fr; }
+      details { page-break-inside: avoid; }
+      details > *:not(summary) { display:block !important; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Microsoft Agent Framework (MAF) + Python — Senior Interview Cheat Sheet</h1>
+  <p class="subtitle">
+    Current as of <b>December 2026</b>: Agent Framework Python <b>1.0 GA (2 Apr 2026)</b> through <b>1.26.x (Nov 2026)</b>,
+    Python <b>3.14 / 3.15</b>. Covers agents, tools, sessions, middleware, workflows, orchestrations, observability, hosting,
+    migration from Semantic Kernel/AutoGen, modern Python (typing, asyncio, free-threading, packaging), and a bank of
+    likely interview questions with model answers.
+  </p>
+</header>
+
+<main>
+  <section class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#pitch">60-second pitch &amp; timeline</a></li>
+      <li><a href="#packages">Packages &amp; install</a></li>
+      <li><a href="#mental-model">Mental model: agent vs workflow</a></li>
+      <li><a href="#agents">Agents &amp; chat clients</a></li>
+      <li><a href="#streaming">Running &amp; streaming</a></li>
+      <li><a href="#sessions">Sessions, history &amp; memory</a></li>
+      <li><a href="#tools">Tools, approval, MCP</a></li>
+      <li><a href="#structured">Structured output</a></li>
+      <li><a href="#middleware">Middleware</a></li>
+      <li><a href="#workflows">Workflows (graph API)</a></li>
+      <li><a href="#hitl">Checkpoints &amp; human-in-the-loop</a></li>
+      <li><a href="#orchestrations">Multi-agent orchestrations</a></li>
+      <li><a href="#observability">Observability (OpenTelemetry)</a></li>
+      <li><a href="#hosting">DevUI, hosting, A2A, AG-UI, declarative</a></li>
+      <li><a href="#migration">Renames &amp; migration (SK / AutoGen)</a></li>
+      <li><a href="#production">Production design &amp; system design</a></li>
+      <li><a href="#py-versions">Python 3.11 → 3.15: what's new</a></li>
+      <li><a href="#py-core">Python core language</a></li>
+      <li><a href="#py-typing">Typing &amp; Pydantic</a></li>
+      <li><a href="#py-async">asyncio deep dive</a></li>
+      <li><a href="#py-concurrency">GIL, free-threading, concurrency</a></li>
+      <li><a href="#py-tooling">Packaging, tooling, testing</a></li>
+      <li><a href="#py-gotchas">Python gotchas</a></li>
+      <li><a href="#qa-maf">Interview Q&amp;A: Agent Framework</a></li>
+      <li><a href="#qa-py">Interview Q&amp;A: Python</a></li>
+      <li><a href="#drills">Live-coding drills</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </section>
+
+  <!-- =============================================================== -->
+  <h2 id="pitch">1. 60-second pitch &amp; timeline</h2>
+  <div class="callout">
+    <b>Elevator pitch:</b> "Microsoft Agent Framework is Microsoft's open-source (MIT) SDK for building AI agents and
+    multi-agent workflows in <b>.NET and Python</b>. It merges <b>Semantic Kernel</b>'s enterprise features (type-safe
+    plumbing, telemetry, filters, connectors) with <b>AutoGen</b>'s multi-agent patterns. It gives you two building blocks.
+    <b>Agents</b> are LLM-driven: they reason and call tools dynamically. <b>Workflows</b> are typed, graph-based and
+    checkpointable, for when you need explicit control over the steps. It is provider-agnostic (OpenAI, Azure/Foundry,
+    Anthropic, Bedrock, Ollama…), speaks <b>MCP</b> and <b>A2A</b>, and emits <b>OpenTelemetry</b> GenAI traces."
+  </div>
+
+  <table>
+    <tr><th>Date</th><th>Milestone</th></tr>
+    <tr><td>Oct 2025</td><td>Public preview announced: the successor to Semantic Kernel and AutoGen</td></tr>
+    <tr><td>Early 2026</td><td>Release Candidate: API surface frozen. Big renames (ChatAgent→Agent, AgentThread→AgentSession, @ai_function→@tool)</td></tr>
+    <tr><td><b>2 Apr 2026</b></td><td><b>1.0 GA</b> for .NET and Python. <code>agent-framework-core</code>, <code>-openai</code> and <code>-foundry</code> are stable. Many integrations are still preview/beta</td></tr>
+    <tr><td>Apr–Nov 2026</td><td>Monthly minors up to 1.26: Python ≥ 3.11 minimum (1.25), MCP 2.x client lifecycle (1.23), tool approval bound to the session (1.20), Lab split out (1.18), new <code>FileMemoryProvider</code></td></tr>
+  </table>
+  <div class="warn">
+    <b>Interview trap:</b> many blogs and tutorials from 2025 use <b>pre-GA names</b> (<code>ChatAgent</code>,
+    <code>get_new_thread()</code>, <code>@ai_function</code>, <code>run_stream()</code>, <code>RequestInfoExecutor</code>,
+    <code>WorkflowOutputEvent</code>). Use the current names, and mention that you know about the rename. It shows you have
+    hands-on experience. See <a href="#migration">§15</a>.
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="packages">2. Packages &amp; install</h2>
+<pre class="cmd"><code>pip install agent-framework                 # meta-package: core + standard integrations
+pip install agent-framework-core            # just the core (Agent, tools, workflows, middleware)
+pip install agent-framework-openai          # OpenAI / Azure OpenAI clients   (stable)
+pip install agent-framework-foundry         # Microsoft Foundry clients       (stable; replaced agent-framework-azure-ai)
+pip install agent-framework-orchestrations  # Sequential/Concurrent/Handoff/GroupChat/Magentic
+pip install agent-framework-devui --pre     # local debugging UI (beta)
+pip install agent-framework-lab             # research: GAIA/tau2 benchmarks, RL "lightning" (NOT in the meta-package)
+uv add agent-framework                      # same, with uv</code></pre>
+  <table>
+    <tr><th>Status at GA</th><th>Packages</th></tr>
+    <tr><td><b>Stable (1.x)</b></td><td><code>agent-framework</code>, <code>-core</code>, <code>-openai</code>, <code>-foundry</code></td></tr>
+    <tr><td>Preview / beta</td><td><code>-anthropic</code>, <code>-bedrock</code>, <code>-ollama</code>, <code>-foundry-local</code>, <code>-a2a</code>, <code>-ag-ui</code>, <code>-azurefunctions</code>, <code>-durabletask</code>, <code>-declarative</code>, <code>-devui</code>, <code>-redis</code>, <code>-mem0</code>, <code>-azure-cosmos</code>, <code>-azure-ai-search</code>, <code>-copilotstudio</code>, <code>-github-copilot</code>, <code>-purview</code>, <code>-chatkit</code>, <code>-orchestrations</code></td></tr>
+  </table>
+  <p class="muted">Supported Python: 3.11+ (raised in 1.25). Local MCP tools need the <code>mcp</code> SDK 2.x. Import namespaces follow the
+  package: <code>agent_framework</code>, <code>agent_framework.openai</code>, <code>agent_framework.foundry</code>,
+  <code>agent_framework.orchestrations</code>, <code>agent_framework.observability</code>, <code>agent_framework.devui</code>.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="mental-model">3. Mental model: agent vs workflow</h2>
+<pre><code>             ┌──────────────────────── Agent (SupportsAgentRun) ─────────────────────────┐
+user input → │ Agent middleware → context providers (history, memory, RAG) → chat client │ → AgentResponse
+             │      ↑                                         ↓                          │
+             │  AgentSession (state)       Chat middleware → LLM → tool calls            │
+             │                                Function middleware → @tool / MCP / hosted │
+             └───────────────────────────────────────────────────────────────────────────┘
+
+Workflow = typed graph of Executors (agents, functions, sub-workflows) connected by Edges,
+           executed in supersteps (Pregel/BSP), with events, shared state, checkpoints and HITL.</code></pre>
+  <table>
+    <tr><th>Use an <b>Agent</b> when…</th><th>Use a <b>Workflow</b> when…</th></tr>
+    <tr>
+      <td>The task is open-ended or conversational. The LLM decides which tools to call and in what order. One agent with tools does the job.</td>
+      <td>The process has known steps, branching, parallelism, approvals, or long-running runs that must resume. You need determinism, auditability and type-checked hand-offs.</td>
+    </tr>
+  </table>
+  <div class="tip">Rule of thumb that is quoted in the docs and that interviewers like: <i>"If you can write a function to handle the task, do that
+  instead of using an AI agent."</i> Use the least autonomy that works: a function, then an agent, then a workflow of agents.</div>
+
+  <!-- =============================================================== -->
+  <h2 id="agents">4. Agents &amp; chat clients</h2>
+<pre><code>import asyncio
+from agent_framework import Agent
+from agent_framework.openai import OpenAIChatClient      # OpenAI Responses API (formerly OpenAIResponsesClient)
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import AzureCliCredential
+
+async def main() -> None:
+    # OpenAI: reads OPENAI_API_KEY (falls back to Azure OpenAI env vars)
+    async with Agent(
+        client=OpenAIChatClient(),
+        name="Helper",
+        instructions="You are a concise assistant.",
+    ) as agent:
+        result = await agent.run("What is the capital of Peru?")
+        print(result.text)
+
+    # Microsoft Foundry: Entra ID auth, no keys in code
+    foundry = FoundryChatClient(
+        project_endpoint="https://&lt;resource&gt;.services.ai.azure.com/api/projects/&lt;project&gt;",
+        model="gpt-5-mini",
+        credential=AzureCliCredential(),
+    )
+    agent2 = foundry.as_agent(name="Planner", instructions="Plan trips.")   # shortcut: client.as_agent(...)
+    print(await agent2.run("3 days in Cusco"))
+
+asyncio.run(main())</code></pre>
+  <table>
+    <tr><th>Client</th><th>Package / import</th><th>Notes</th></tr>
+    <tr><td><code>OpenAIChatClient</code></td><td><code>agent_framework.openai</code></td><td><b>Responses API</b>. The default choice for OpenAI and Azure OpenAI (pass <code>credential=</code> / <code>azure_endpoint=</code> for Azure)</td></tr>
+    <tr><td><code>OpenAIChatCompletionClient</code></td><td><code>agent_framework.openai</code></td><td>Classic Chat Completions API (this was named <code>OpenAIChatClient</code> before rc6)</td></tr>
+    <tr><td><code>FoundryChatClient</code></td><td><code>agent_framework.foundry</code></td><td>Microsoft Foundry projects. Hosted tools, memory, Azure Monitor</td></tr>
+    <tr><td>Anthropic, Bedrock, Ollama, Foundry Local, GitHub Copilot…</td><td><code>agent-framework-&lt;provider&gt;</code></td><td>Same <code>SupportsChatGetResponse</code> protocol, so you can swap providers without rewriting the agent</td></tr>
+  </table>
+  <p>Key protocols: <code>SupportsChatGetResponse</code> (clients, formerly <code>ChatClientProtocol</code>) and
+  <code>SupportsAgentRun</code> (anything runnable as an agent, formerly <code>AgentProtocol</code>). Because they are
+  <b>structural protocols</b>, a custom agent or a whole workflow (<code>workflow.as_agent()</code>) can be used anywhere an agent is expected.</p>
+  <p>Messages: <code>Message(role="user", contents=[Content.from_text("hi")])</code>. All content types (text, image, function call/result,
+  approval request/response…) are one <code>Content</code> type with factory methods.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="streaming">5. Running &amp; streaming</h2>
+<pre><code># Non-streaming → AgentResponse (.text, .messages, .value, .usage_details, .user_input_requests)
+result = await agent.run("Summarize this", options={"temperature": 0.2, "max_tokens": 500})
+
+# Streaming → ResponseStream of AgentResponseUpdate. There is NO run_stream() in current Python.
+stream = agent.run("Tell me a story", stream=True)
+async with stream:                       # deterministic cleanup if you break early
+    async for update in stream:
+        if update.text:
+            print(update.text, end="", flush=True)
+final = await stream.get_final_response()   # aggregated AgentResponse</code></pre>
+  <ul>
+    <li><code>tools=</code> and <code>instructions=</code> are keyword args. Model settings go in <code>options={...}</code> per run, or in <code>default_options={...}</code> on the agent.</li>
+    <li>The tool-calling loop is automatic: model → tool calls → results → model, until it gives a final answer or hits a limit
+        (<code>max_iterations</code>, <code>max_function_calls</code>, <code>max_duration_seconds</code> in <code>client.function_invocation_configuration</code>).</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="sessions">6. Sessions, history &amp; memory</h2>
+<pre><code>session = agent.create_session()                       # was get_new_thread()
+await agent.run("My name is Ana.", session=session)
+r = await agent.run("What's my name?", session=session) # remembers
+
+blob = session.to_dict()                                # persist (DB, Redis, Cosmos…)
+restored = AgentSession.from_dict(blob)
+
+# resume a server-side conversation (e.g. Responses API / Foundry)
+s2 = agent.get_session(service_session_id="resp_abc123")</code></pre>
+  <div class="grid">
+    <div class="box">
+      <h4>AgentSession fields</h4>
+      <ul>
+        <li><code>session_id</code>: local id</li>
+        <li><code>service_session_id</code>: the service-side conversation/response id, if the service stores history</li>
+        <li><code>state</code>: a mutable dict that context providers share</li>
+      </ul>
+      Sessions are <b>agent-specific</b>. Never treat a service id as an authorization boundary: always check that the session belongs to the caller.
+    </div>
+    <div class="box">
+      <h4>Context providers (the extensibility point for memory and RAG)</h4>
+      <ul>
+        <li><code>Agent(..., context_providers=[...])</code></li>
+        <li><code>ContextProvider</code>: hooks run before and after each invocation, to inject instructions, messages or tools, and to extract memories</li>
+        <li><code>HistoryProvider</code> stores chat history. The default is <code>InMemoryHistoryProvider</code>. Redis and Cosmos versions exist</li>
+        <li>Long-term memory: <code>FileMemoryProvider</code> (new), Foundry memory, Mem0, Redis, Neo4j</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted">Removed or deprecated: <code>ChatMessageStore</code>, <code>chat_message_store_factory=</code>, <code>context_provider=</code> (singular),
+  the <code>BaseContextProvider</code>/<code>BaseHistoryProvider</code> aliases (removed at 1.0), and the legacy <code>MemoryContextProvider</code> (removal after 2026-12-31).</p>
+
+  <!-- =============================================================== -->
+  <h2 id="tools">7. Tools, approval, MCP</h2>
+  <h3>Function tools</h3>
+<pre><code>from typing import Annotated
+from pydantic import Field
+from agent_framework import tool, FunctionInvocationContext
+
+@tool  # optional: plain typed functions also work. The docstring and Annotated text become the schema
+def get_weather(
+    city: Annotated[str, Field(description="City name, e.g. 'Lima'")],
+    unit: Annotated[str, "c or f"] = "c",
+) -> str:
+    """Get the current weather for a city."""
+    return f"22°{unit.upper()} and sunny in {city}"
+
+@tool(name="refund", description="Issue a refund", approval_mode="always_require")
+async def refund(order_id: str, amount: float, ctx: FunctionInvocationContext) -> str:
+    # ctx is hidden from the model: runtime data such as user id, session, kwargs
+    user = ctx.kwargs.get("user_id")
+    return f"Refunded {amount} on {order_id} for {user}"
+
+agent = Agent(client=OpenAIChatClient(), instructions="Support bot", tools=[get_weather, refund])</code></pre>
+  <h3>Human approval for tools</h3>
+<pre><code>session = agent.create_session()
+result = await agent.run("Refund order 42, $30", session=session)
+
+if result.user_input_requests:                       # the agent paused
+    req = result.user_input_requests[0]
+    print(req.function_call.name, req.function_call.arguments)
+    approval = Message(role="user", contents=[req.to_function_approval_response(True)])
+    result = await agent.run(approval, session=session)   # MUST be the same session (enforced since 1.20)</code></pre>
+  <h3>Other tool types</h3>
+  <ul>
+    <li><b>Hosted tools</b> run on the provider and come from the client: <code>client.get_code_interpreter_tool()</code>,
+        file search, web search, image generation, <code>get_shell_tool()</code>, <code>client.get_mcp_tool(...)</code> (hosted MCP), computer use, and Foundry tools (Bing grounding, SharePoint, Fabric…).</li>
+    <li><b>Local MCP</b>: <code>MCPStdioTool(name=..., command="uvx", args=[...])</code>,
+        <code>MCPStreamableHTTPTool(name=..., url="https://...")</code>. Use them as async context managers. To manage the connection yourself, pass <code>mcp_client=</code>.
+        WebSocket transport and server sampling were removed/deprecated in 1.23. The default request timeout is 30 s.</li>
+    <li><b>Agent as a tool</b>: <code>research_agent.as_tool(name="research", description="...")</code>. This is the "manager calls specialists" pattern, and it is simpler than a workflow.</li>
+    <li><b>Declaration-only tool</b>: <code>FunctionTool(..., func=None)</code>. The model calls it and the client (for example a UI) runs it.</li>
+  </ul>
+<pre><code>from agent_framework import MCPStreamableHTTPTool
+async with MCPStreamableHTTPTool(name="docs", url="https://learn.microsoft.com/api/mcp") as docs, \
+           Agent(client=OpenAIChatClient(), instructions="Answer from MS docs", tools=[docs]) as agent:
+    print(await agent.run("How do I enable checkpointing in Agent Framework?"))</code></pre>
+
+  <!-- =============================================================== -->
+  <h2 id="structured">8. Structured output</h2>
+<pre><code>from pydantic import BaseModel
+
+class Person(BaseModel):
+    name: str
+    age: int | None = None
+    skills: list[str]
+
+resp = await agent.run("Extract: Ana, 31, Python and Azure", options={"response_format": Person})
+person: Person = resp.value            # parsed and validated instance (a dict if you passed a JSON schema dict)
+
+# streaming
+stream = agent.run(text, stream=True, options={"response_format": Person})
+async for _ in stream: pass
+print((await stream.get_final_response()).value)</code></pre>
+
+  <!-- =============================================================== -->
+  <h2 id="middleware">9. Middleware</h2>
+  <table>
+    <tr><th>Kind</th><th>Wraps</th><th>Context</th><th>Typical use</th></tr>
+    <tr><td>Agent</td><td>The whole <code>agent.run</code></td><td><code>AgentContext</code></td><td>Auth, guardrails, PII redaction, caching, audit log</td></tr>
+    <tr><td>Function</td><td>Each tool call</td><td><code>FunctionInvocationContext</code></td><td>Argument validation, allow-lists, rate limits, tool timing</td></tr>
+    <tr><td>Chat</td><td>Each LLM call, including each round of the tool loop</td><td><code>ChatContext</code></td><td>Prompt rewriting, token budgets, retries, model routing</td></tr>
+  </table>
+<pre><code>from agent_framework import (agent_middleware, function_middleware, AgentContext,
+                             FunctionInvocationContext, FunctionMiddleware, MiddlewareTermination)
+
+@agent_middleware
+async def audit(context: AgentContext, call_next) -> None:
+    print("in :", context.messages[-1].text)
+    await call_next()                       # NOTE: no arguments (changed in 2026)
+    print("out:", context.result)
+
+class BlockDangerousTools(FunctionMiddleware):
+    async def process(self, context: FunctionInvocationContext, call_next) -> None:
+        if context.function.name in {"delete_db"}:
+            context.result = "Blocked by policy"
+            raise MiddlewareTermination(result=context.result)   # short-circuit
+        await call_next()
+
+agent = Agent(client=client, instructions="...", middleware=[audit, BlockDangerousTools()])  # must be a list
+await agent.run("hi", middleware=[...])     # run-level middleware is wrapped by agent-level middleware</code></pre>
+  <p class="muted">When streaming, <code>context.stream</code> is True and <code>context.result</code> is an async generator of updates.
+  <code>MiddlewareFailure</code> aborts the run (1.15+), so don't catch it. This replaces SK "filters" and AutoGen interceptors.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="workflows">10. Workflows (graph API)</h2>
+  <div class="grid">
+    <div class="box">
+      <h4>Building blocks</h4>
+      <ul>
+        <li><b>Executor</b>: a node. A class with <code>@handler</code> methods, or a function with <code>@executor</code>. Agents are wrapped automatically.</li>
+        <li><b>Edge</b>: routes messages by type. Kinds: direct, conditional, switch-case, multi-selection, fan-out, fan-in.</li>
+        <li><b>WorkflowContext[T_Out, W_Out]</b>: <code>send_message()</code> sends a T to downstream nodes. <code>yield_output()</code> emits a W as workflow output.</li>
+        <li><b>Events</b>: one <code>WorkflowEvent</code> type. Match on <code>event.type</code>: <code>"output"</code>, <code>"intermediate"</code>, <code>"request_info"</code>, <code>"status"</code>…</li>
+        <li><b>State</b>: <code>ctx.get_state(k)</code> / <code>ctx.set_state(k, v)</code> (synchronous).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Execution model: supersteps (Pregel/BSP)</h4>
+      <ul>
+        <li>All executors that have messages run <b>concurrently</b> within a superstep.</li>
+        <li>Messages they send are delivered in the <b>next</b> superstep, after a barrier.</li>
+        <li>Checkpoints are taken at superstep boundaries.</li>
+        <li><code>build()</code> validates edge types, reachability and duplicate edges <b>before</b> anything runs.</li>
+      </ul>
+    </div>
+  </div>
+<pre><code>from typing_extensions import Never
+from agent_framework import (Executor, WorkflowBuilder, WorkflowContext, handler, executor,
+                             Case, Default)
+
+class Classify(Executor):
+    @handler
+    async def run(self, text: str, ctx: WorkflowContext[str]) -> None:
+        await ctx.send_message(text.strip().lower())
+
+@executor(id="spam")
+async def spam(text: str, ctx: WorkflowContext[Never, str]) -> None:
+    await ctx.yield_output(f"SPAM: {text}")
+
+@executor(id="ham")
+async def ham(text: str, ctx: WorkflowContext[Never, str]) -> None:
+    await ctx.yield_output(f"OK: {text}")
+
+classify = Classify(id="classify")
+workflow = (
+    WorkflowBuilder(start_executor=classify)        # builders take INSTANCES, not names
+    .add_switch_case_edge_group(classify, [
+        Case(condition=lambda t: "win money" in t, target=spam),
+        Default(target=ham),
+    ])
+    .build()
+)
+
+async for event in workflow.run("WIN MONEY now!!", stream=True):
+    if event.type == "output":
+        print(event.data)
+
+result = await workflow.run("hello")   # non-streaming
+print(result.get_outputs())</code></pre>
+  <table>
+    <tr><th>Edge API</th><th>Meaning</th></tr>
+    <tr><td><code>.add_edge(a, b)</code></td><td>Direct edge</td></tr>
+    <tr><td><code>.add_edge(a, b, condition=lambda msg: ...)</code></td><td>Conditional edge</td></tr>
+    <tr><td><code>.add_switch_case_edge_group(src, [Case(...), Default(...)])</code></td><td>First matching case wins (exclusive routing)</td></tr>
+    <tr><td><code>.add_multi_selection_edge_group(src, targets, selection_func=...)</code></td><td>Dynamic fan-out to a chosen subset</td></tr>
+    <tr><td><code>.add_fan_out_edges(src, [w1, w2])</code> <span class="tag">verify name in your version</span></td><td>Broadcast to all targets (several <code>add_edge</code> calls from one source do the same)</td></tr>
+    <tr><td><code>.add_fan_in_edges([w1, w2, w3], aggregator)</code></td><td>Aggregator receives a <code>list</code> once <b>all</b> sources have produced a message</td></tr>
+  </table>
+  <ul>
+    <li>Choose which executors produce outputs in the builder: <code>WorkflowBuilder(start_executor=..., output_from=[...], intermediate_output_from=[...])</code>.</li>
+    <li><b>Composition:</b> <code>workflow.as_agent()</code> turns a workflow into an agent, so you can nest it, expose it over A2A, or serve it in DevUI.</li>
+    <li><b>Functional API</b> <span class="tag">experimental, Python only</span>: write plain async code with <code>@workflow</code> and <code>@step</code>, and still get checkpointing and <code>ctx.request_info()</code>.</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="hitl">11. Checkpoints &amp; human-in-the-loop</h2>
+<pre><code>from agent_framework import FileCheckpointStorage, response_handler
+
+storage = FileCheckpointStorage("./checkpoints")       # InMemory… for tests, Cosmos… for production
+workflow = WorkflowBuilder(start_executor=intake, checkpoint_storage=storage).add_edge(intake, approver).build()
+
+class Approver(Executor):
+    @handler
+    async def review(self, draft: str, ctx: WorkflowContext[Never, str]) -> None:
+        await ctx.request_info(request_data=ApprovalRequest(draft=draft), response_type=bool)  # pauses
+
+    @response_handler
+    async def on_reply(self, original: ApprovalRequest, approved: bool, ctx: WorkflowContext[Never, str]) -> None:
+        await ctx.yield_output("PUBLISHED" if approved else "REJECTED")
+
+# Driver loop
+pending: dict[str, object] = {}
+async for ev in workflow.run(doc, stream=True):
+    if ev.type == "request_info":
+        pending[ev.request_id] = ev.data
+# … later, possibly in another process, after a human decides …
+async for ev in workflow.run(responses={rid: True for rid in pending}, stream=True): ...
+
+# Resume after a crash or deploy
+async for ev in workflow.run(checkpoint_id=cp_id, checkpoint_storage=storage, stream=True): ...</code></pre>
+  <ul>
+    <li>Pending requests are saved inside the checkpoint and emitted again as <code>request_info</code> events after a restore.</li>
+    <li>A tool approval inside an orchestration also arrives as a <code>request_info</code> event whose data has <code>type == "function_approval_request"</code>. Reply with <code>data.to_function_approval_response(approved=True)</code>.</li>
+    <li>Old APIs: <code>RequestInfoExecutor</code> nodes, <code>send_responses_streaming()</code>, <code>run_stream_from_checkpoint()</code>, and <code>with_checkpointing()</code> have been replaced by the patterns above.</li>
+    <li>For durable, long-running hosting, use the <b>Durable Task / Azure Durable Functions</b> integration (<code>agent-framework-durabletask</code>, <code>-azurefunctions</code>).</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="orchestrations">12. Multi-agent orchestrations</h2>
+  <p>Pre-built workflows in <code>agent_framework.orchestrations</code>. All of them support streaming, checkpointing and HITL, and emit <code>"output"</code> events.</p>
+  <table>
+    <tr><th>Pattern</th><th>Builder</th><th>When</th><th>Watch out</th></tr>
+    <tr><td><b>Sequential</b></td><td><code>SequentialBuilder(participants=[writer, reviewer])</code></td><td>Pipelines: draft → review → polish</td><td>Latency adds up, and errors carry forward</td></tr>
+    <tr><td><b>Concurrent</b></td><td><code>ConcurrentBuilder(participants=[...]).with_aggregator(fn)</code></td><td>Independent viewpoints or map-reduce (legal, marketing, tech)</td><td>Cost multiplies. The aggregator gets <code>list[AgentExecutorResponse]</code></td></tr>
+    <tr><td><b>Handoff</b></td><td><code>HandoffBuilder(participants=[...]).with_start_agent(triage).add_handoff(triage, [billing, tech])</code></td><td>Customer support routing. Agents transfer control to each other</td><td>Interactive by default (<code>HandoffAgentUserRequest</code>). Use <code>.with_autonomous_mode()</code> for unattended runs</td></tr>
+    <tr><td><b>Group chat</b></td><td><code>GroupChatBuilder(participants=[...], selection_func=... | orchestrator_agent=..., termination_condition=...)</code></td><td>Debate, maker-checker, brainstorming</td><td>Needs a clear termination condition, or it loops and burns tokens</td></tr>
+    <tr><td><b>Magentic</b> (Magentic-One)</td><td><code>MagenticBuilder(participants=[...], manager_agent=..., max_round_count=10, max_stall_count=3, enable_plan_review=True)</code></td><td>Open-ended complex tasks. The manager keeps a task ledger and a progress ledger, and replans</td><td>The most expensive and least predictable pattern. Turn on plan review for HITL (<code>MagenticPlanReviewRequest.approve()/revise()</code>)</td></tr>
+  </table>
+<pre><code>from agent_framework.orchestrations import SequentialBuilder
+
+writer   = Agent(client=client, name="writer",   instructions="Write a 100-word product blurb.")
+reviewer = Agent(client=client, name="reviewer", instructions="Critique and return an improved version.")
+
+workflow = SequentialBuilder(participants=[writer, reviewer]).build()
+async for event in workflow.run("Noise-cancelling earbuds for runners", stream=True):
+    if event.type == "output":
+        print(event.data)</code></pre>
+
+  <!-- =============================================================== -->
+  <h2 id="observability">13. Observability (OpenTelemetry)</h2>
+<pre><code>from agent_framework.observability import configure_otel_providers
+configure_otel_providers(service_name="support-bot")      # reads OTEL_EXPORTER_OTLP_* env vars
+# or set up your own OTel (e.g. azure-monitor-opentelemetry) and then call:
+#   from agent_framework.observability import enable_instrumentation; enable_instrumentation()
+# Foundry shortcut: await foundry_client.configure_azure_monitor(enable_live_metrics=True)</code></pre>
+  <ul>
+    <li>Spans follow the <b>OTel GenAI semantic conventions</b>: <code>invoke_agent &lt;name&gt;</code>, <code>chat &lt;model&gt;</code>, <code>execute_tool &lt;fn&gt;</code>, <code>invoke_workflow &lt;name&gt;</code>.</li>
+    <li>Metrics: <code>gen_ai.client.operation.duration</code>, <code>gen_ai.client.token.usage</code>, <code>agent_framework.function.invocation.duration</code>.</li>
+    <li>Env vars: <code>ENABLE_INSTRUMENTATION</code> (default on), <code>ENABLE_SENSITIVE_DATA</code> (default <b>off</b>: prompts and completions are not recorded), <code>ENABLE_CONSOLE_EXPORTERS</code>.</li>
+    <li>Exporters are installed separately (<code>opentelemetry-exporter-otlp-proto-grpc</code>, <code>azure-monitor-opentelemetry</code>). View traces in Aspire Dashboard, Jaeger, App Insights or the Foundry portal.</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="hosting">14. DevUI, hosting, A2A, AG-UI, declarative</h2>
+  <div class="grid">
+    <div class="box">
+      <h4>DevUI (local debugging only)</h4>
+<pre><code>from agent_framework.devui import serve
+serve(entities=[agent, workflow], auto_open=True)   # http://localhost:8080
+# CLI: devui ./agents --port 8080 --tracing</code></pre>
+      Shows message flow, tool calls and the workflow graph. It exposes an OpenAI-compatible <code>/v1</code> API. Auth token is on by default. <b>Not for production.</b>
+    </div>
+    <div class="box">
+      <h4>Hosting options</h4>
+      <ul>
+        <li><b>Foundry Hosted Agents</b> and the Foundry Agent Service: managed runtime, identity, memory and evaluation</li>
+        <li>Self-host with FastAPI or containers. <code>ResponsesHostServer</code> serves an OpenAI Responses-compatible endpoint</li>
+        <li>Azure Functions / Durable Task for serverless and durable runs</li>
+        <li><b>AG-UI</b> streams to front-ends: <code>add_agent_framework_fastapi_endpoint(...)</code>. Since 1.23 it requires a scope resolver or <code>single_user=True</code></li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Interop protocols</h4>
+      <ul>
+        <li><b>MCP</b>: tools and context from servers (the agent is an MCP client)</li>
+        <li><b>A2A</b>: agent-to-agent over HTTP. <code>A2AAgent</code> calls a remote agent as if it were local. <code>A2AExecutor</code> exposes your agent</li>
+        <li><b>OpenAI Responses / Chat Completions</b>: wire-compatible endpoints</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Declarative (YAML)</h4>
+      <ul>
+        <li><code>agent-framework-declarative</code>: agents and workflows in YAML (Foundry-compatible schema)</li>
+        <li>Register the Python functions that the YAML can call: <code>WorkflowFactory().register_tool("send_email", send_email)</code>. The action kind is <code>InvokeFunctionTool</code></li>
+        <li>Power Fx expressions are not available on Python 3.14+</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="migration">15. Renames &amp; migration (SK / AutoGen)</h2>
+  <table>
+    <tr><th>Old (preview / tutorials)</th><th>Current (1.x)</th></tr>
+    <tr><td><code>ChatAgent</code>, <code>chat_client=</code></td><td><code>Agent</code>, <code>client=</code></td></tr>
+    <tr><td><code>ChatMessage(text=...)</code></td><td><code>Message(role=..., contents=[...])</code></td></tr>
+    <tr><td><code>AgentThread</code>, <code>get_new_thread()</code>, <code>thread=</code></td><td><code>AgentSession</code>, <code>create_session()</code>, <code>session=</code></td></tr>
+    <tr><td><code>@ai_function</code> / <code>AIFunction</code></td><td><code>@tool</code> / <code>FunctionTool</code></td></tr>
+    <tr><td><code>agent.run_stream(...)</code></td><td><code>agent.run(..., stream=True)</code></td></tr>
+    <tr><td><code>OpenAIResponsesClient</code> / old <code>OpenAIChatClient</code></td><td><code>OpenAIChatClient</code> / <code>OpenAIChatCompletionClient</code></td></tr>
+    <tr><td><code>agent-framework-azure-ai</code>, <code>AzureOpenAI*</code> clients</td><td><code>agent-framework-foundry</code> / <code>OpenAIChatClient(credential=...)</code></td></tr>
+    <tr><td><code>AgentRunContext</code>, <code>next(context)</code></td><td><code>AgentContext</code>, <code>call_next()</code></td></tr>
+    <tr><td><code>WorkflowOutputEvent</code>, <code>RequestInfoEvent</code>…</td><td><code>WorkflowEvent</code> + <code>event.type</code></td></tr>
+    <tr><td><code>ctx.shared_state</code>, <code>await ctx.get_shared_state()</code></td><td><code>ctx.get_state()</code> / <code>ctx.set_state()</code> (synchronous)</td></tr>
+    <tr><td><code>set_start_executor()</code>, <code>with_checkpointing()</code>, <code>register_executor("name")</code></td><td>Constructor params with instances: <code>WorkflowBuilder(start_executor=x, checkpoint_storage=s)</code></td></tr>
+  </table>
+  <div class="grid">
+    <div class="box">
+      <h4>From Semantic Kernel</h4>
+      <ul>
+        <li><code>Kernel</code> + plugins → no kernel. Tools attach directly to an <code>Agent</code></li>
+        <li><code>@kernel_function</code> → <code>@tool</code> or plain functions</li>
+        <li>Filters → middleware</li>
+        <li>SK Process Framework → Workflows</li>
+        <li>SK orchestrations → <code>agent_framework.orchestrations</code></li>
+        <li>SK stays supported (fixes and security), but new feature work goes into MAF</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>From AutoGen</h4>
+      <ul>
+        <li><code>AssistantAgent</code> → <code>Agent</code></li>
+        <li><code>RoundRobinGroupChat</code>/<code>SelectorGroupChat</code> → <code>GroupChatBuilder</code></li>
+        <li><code>Swarm</code> → <code>HandoffBuilder</code>; <code>MagenticOneGroupChat</code> → <code>MagenticBuilder</code></li>
+        <li>AutoGen Core event-driven runtime → typed Workflows with checkpoints</li>
+        <li>AutoGen is in maintenance mode</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="production">16. Production design &amp; system design</h2>
+  <h3>Checklist to talk through</h3>
+  <table>
+    <tr><th>Concern</th><th>MAF answer</th></tr>
+    <tr><td>Security / identity</td><td>Entra ID with <code>DefaultAzureCredential</code> or managed identity, no keys in code. Least-privilege tools. <code>approval_mode="always_require"</code> for side effects. Function middleware allow-lists. Check that a session belongs to the caller. Purview integration for data governance</td></tr>
+    <tr><td>Prompt injection</td><td>Treat tool and MCP output as untrusted. Separate the instructions channel from data. Have no destructive tools without approval. Add content-safety middleware. Allow-list MCP servers</td></tr>
+    <tr><td>Reliability</td><td>Checkpoints and durable hosting. Idempotent tools (idempotency keys). Retries with backoff in chat middleware. Timeouts (<code>max_duration_seconds</code>). Fallback model</td></tr>
+    <tr><td>Cost / latency</td><td>Route by complexity (small model for triage). Cap tool-loop iterations. Use Concurrent only for parallel work that is truly independent. Prompt caching. Stream to the UI</td></tr>
+    <tr><td>Observability</td><td>OTel GenAI spans and token metrics. Correlate with a request id. Keep sensitive-data capture off in production</td></tr>
+    <tr><td>Quality</td><td>Offline evals (Foundry evaluations, golden datasets), LLM-as-judge, regression suite in CI, track tool-call accuracy</td></tr>
+    <tr><td>State</td><td>Serialize <code>AgentSession</code> to Redis or Cosmos. Use a server-side history provider for multi-instance scale-out</td></tr>
+  </table>
+  <h3>Sample prompt: "Design a customer-support agent system"</h3>
+  <ol>
+    <li><b>Clarify:</b> channels, volume, which actions need to be write-safe (refunds), SLA, languages, compliance.</li>
+    <li><b>Shape:</b> a <b>Handoff</b> orchestration. A triage agent (small model) hands off to billing, tech and returns specialists, each with their own <code>@tool</code>s and MCP servers.</li>
+    <li><b>Safety:</b> the refund tool uses <code>always_require</code> approval → <code>request_info</code> → human queue. Policy checks in function middleware.</li>
+    <li><b>Knowledge:</b> a RAG context provider (Azure AI Search) with citations.</li>
+    <li><b>State:</b> <code>AgentSession</code> in Cosmos, checkpoints in Cosmos, hosted on Foundry Hosted Agents or Container Apps, front-end via AG-UI.</li>
+    <li><b>Ops:</b> OTel to App Insights, eval pipeline in CI, a token budget per conversation, a kill switch.</li>
+    <li><b>Trade-offs:</b> say why you chose Handoff over Magentic (predictable cost and auditable routing) and over a single agent (separation of tools and prompts per domain).</li>
+  </ol>
+
+  <!-- =============================================================== -->
+  <h2 id="py-versions">17. Python 3.11 → 3.15: what's new (know the headline items)</h2>
+  <table>
+    <tr><th>Version</th><th>Headline features</th></tr>
+    <tr><td><b>3.15</b> (current stable, Oct 2026)</td><td><b>Explicit lazy imports</b> (PEP 810: <code>lazy import json</code>, module scope only; <code>sys.set_lazy_imports()</code>). Built-in <b><code>frozendict</code></b> (PEP 814) and a <b>sentinel</b> built-in (PEP 661). <b>UTF-8 by default</b> (PEP 686). Unpacking in comprehensions (<code>[*x for x in xs]</code>). Stable ABI for free-threaded builds. <b>Tachyon</b> sampling profiler (<code>python -m profiling.sampling</code>, PEP 799)</td></tr>
+    <tr><td><b>3.14</b> (Oct 2025)</td><td><b>Free-threaded build officially supported</b> (PEP 779, still opt-in, <code>python3.14t</code>). <b>Template strings</b> <code>t"..."</code> (PEP 750) return a <code>Template</code>, which lets you write safe SQL/HTML builders. <b>Deferred annotations</b> (PEP 649/749, <code>annotationlib</code>). <code>concurrent.interpreters</code> (PEP 734). <code>compression.zstd</code>. <code>except A, B:</code> without parentheses (PEP 758). Warning for <code>return</code>/<code>break</code> in <code>finally</code> (PEP 765). Remote pdb attach (PEP 768). <code>python -m asyncio ps/pstree</code>. Experimental JIT in the Windows/macOS installers</td></tr>
+    <tr><td><b>3.13</b></td><td>New REPL, experimental free-threading and JIT, <code>copy.replace()</code>, dead batteries removed (PEP 594)</td></tr>
+    <tr><td><b>3.12</b></td><td>Generic syntax <code>def f[T](x: T) -&gt; T</code> and <code>type Alias = ...</code> (PEP 695). Flexible f-strings (PEP 701). <code>@override</code>. Per-interpreter GIL</td></tr>
+    <tr><td><b>3.11</b></td><td>10–60% faster CPython. <code>asyncio.TaskGroup</code>, <code>ExceptionGroup</code>/<code>except*</code>, <code>tomllib</code>, <code>Self</code>, fine-grained error locations</td></tr>
+  </table>
+<pre><code># 3.14 template strings: the interpolations stay separate, so they can be escaped
+from string.templatelib import Template, Interpolation
+def safe_html(t: Template) -> str:
+    import html
+    return "".join(p if isinstance(p, str) else html.escape(str(p.value)) for p in t)
+user = "&lt;script&gt;"
+print(safe_html(t"&lt;p&gt;{user}&lt;/p&gt;"))   # &lt;p&gt;&amp;lt;script&amp;gt;&lt;/p&gt;
+
+# 3.15 lazy import: the module loads on first attribute access, which speeds up CLI and serverless startup
+lazy import pandas as pd</code></pre>
+
+  <!-- =============================================================== -->
+  <h2 id="py-core">18. Python core language</h2>
+  <div class="grid">
+    <div class="box">
+      <h4>Data model &amp; objects</h4>
+      <ul>
+        <li>Everything is an object. Variables are <b>names bound to objects</b>. Arguments are passed by object reference ("call by sharing").</li>
+        <li>Mutable: <code>list</code>, <code>dict</code>, <code>set</code>, <code>bytearray</code>. Immutable: <code>int</code>, <code>str</code>, <code>tuple</code>, <code>frozenset</code>, <code>frozendict</code> (3.15).</li>
+        <li><code>is</code> checks identity and <code>==</code> checks equality (<code>__eq__</code>). Defining <code>__eq__</code> sets <code>__hash__</code> to None unless you define it too.</li>
+        <li>Dunder protocols: <code>__len__</code>, <code>__iter__</code>/<code>__next__</code>, <code>__getitem__</code>, <code>__enter__</code>/<code>__exit__</code>, <code>__call__</code>, <code>__repr__</code>.</li>
+        <li><b>MRO</b> uses C3 linearization (<code>Cls.__mro__</code>). <code>super()</code> follows the MRO, not "the parent class".</li>
+        <li><b>Descriptors</b> (<code>__get__</code>/<code>__set__</code>) power <code>property</code>, methods, <code>classmethod</code> and <code>staticmethod</code>.</li>
+        <li><code>__slots__</code> saves memory and blocks dynamic attributes.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Scope, closures, decorators</h4>
+      <ul>
+        <li>Name lookup follows <b>LEGB</b>: Local, Enclosing, Global, Builtins. Use <code>nonlocal</code> or <code>global</code> to rebind.</li>
+        <li>Closures capture <b>variables, not values</b>, so they bind late (see the lambda-in-loop gotcha).</li>
+        <li>A decorator is a function that takes a function and returns one. Use <code>functools.wraps</code> to keep the name and docstring.</li>
+        <li>Built-in caching: <code>functools.cache</code>, <code>lru_cache</code>, <code>cached_property</code>.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Iteration &amp; generators</h4>
+      <ul>
+        <li>An iterable has <code>__iter__</code>. An iterator has <code>__next__</code> and is consumed once.</li>
+        <li>Generators (<code>yield</code>) are lazy, use O(1) memory, and keep state between calls. <code>yield from</code> delegates to a sub-generator.</li>
+        <li>Generator expression <code>(x for x in xs)</code> vs list comprehension <code>[...]</code>.</li>
+        <li><code>itertools</code>: <code>chain</code>, <code>islice</code>, <code>groupby</code> (needs sorted input), <code>batched</code> (3.12), <code>pairwise</code>.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Classes &amp; data containers</h4>
+      <ul>
+        <li><code>@dataclass(frozen=True, slots=True, kw_only=True)</code></li>
+        <li><code>NamedTuple</code>: immutable and tuple-compatible.</li>
+        <li><code>pydantic.BaseModel</code>: validation and parsing at boundaries such as APIs and LLM output.</li>
+        <li><code>enum.Enum</code>/<code>StrEnum</code>; <code>abc.ABC</code> vs <code>typing.Protocol</code>.</li>
+        <li><code>match</code>/<code>case</code> structural pattern matching (3.10+).</li>
+      </ul>
+    </div>
+  </div>
+<pre><code>import functools, time, asyncio
+
+def retry(times: int = 3, delay: float = 0.5, exc: type[Exception] = Exception):
+    """Decorator factory that works on both sync and async functions."""
+    def deco(fn):
+        if asyncio.iscoroutinefunction(fn):
+            @functools.wraps(fn)
+            async def aw(*a, **kw):
+                for i in range(times):
+                    try:
+                        return await fn(*a, **kw)
+                    except exc:
+                        if i == times - 1: raise
+                        await asyncio.sleep(delay * 2 ** i)      # exponential backoff
+            return aw
+        @functools.wraps(fn)
+        def w(*a, **kw):
+            for i in range(times):
+                try:
+                    return fn(*a, **kw)
+                except exc:
+                    if i == times - 1: raise
+                    time.sleep(delay * 2 ** i)
+        return w
+    return deco
+
+from contextlib import contextmanager, asynccontextmanager
+@contextmanager
+def timer(label: str):
+    t = time.perf_counter()
+    try:
+        yield
+    finally:
+        print(f"{label}: {time.perf_counter() - t:.3f}s")</code></pre>
+
+  <!-- =============================================================== -->
+  <h2 id="py-typing">19. Typing &amp; Pydantic</h2>
+<pre><code>from typing import Protocol, TypedDict, Annotated, Literal, Self, override, runtime_checkable
+from collections.abc import Callable, Awaitable, Iterator, AsyncIterator
+
+type JSON = dict[str, "JSON"] | list["JSON"] | str | int | float | bool | None   # 3.12 type alias
+
+def first[T](xs: list[T]) -> T | None:             # 3.12 generics (PEP 695)
+    return xs[0] if xs else None
+
+@runtime_checkable
+class ChatClient(Protocol):                         # structural typing: this is how MAF's Supports* protocols work
+    async def get_response(self, messages: list[str]) -> str: ...
+
+class ToolArgs(TypedDict, total=False):
+    city: str
+    unit: Literal["c", "f"]
+
+Handler = Callable[[str], Awaitable[None]]</code></pre>
+  <ul>
+    <li>Use <b>Protocol</b> (structural, duck typing that the type checker verifies) for pluggable components. Use <b>ABC</b> (nominal, enforced at runtime) when you want to share implementation.</li>
+    <li><code>Annotated[T, metadata]</code> attaches metadata that frameworks read. MAF and FastAPI turn it into tool or parameter descriptions.</li>
+    <li>Type checkers: <b>mypy</b>, <b>pyright</b>, and Astral's new <b>ty</b> (Rust-based, fast).</li>
+    <li>Pydantic v2: <code>model_validate()</code>, <code>model_dump()</code>, <code>model_json_schema()</code> (the source of tool and structured-output schemas), <code>Field(..., ge=0)</code>, <code>@field_validator</code>, <code>ConfigDict(extra="forbid")</code>. The core is written in Rust.</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="py-async">20. asyncio deep dive (agent frameworks are async-first)</h2>
+<pre><code>import asyncio
+
+async def call_llm(i: int) -> str:
+    await asyncio.sleep(0.1)
+    return f"r{i}"
+
+async def main():
+    # 1) Structured concurrency (3.11+): if one task fails, the others are cancelled and you get an ExceptionGroup
+    async with asyncio.TaskGroup() as tg:
+        tasks = [tg.create_task(call_llm(i)) for i in range(5)]
+    results = [t.result() for t in tasks]
+
+    # 2) gather: keeps order. Use return_exceptions=True for partial failure
+    results = await asyncio.gather(*(call_llm(i) for i in range(5)), return_exceptions=True)
+
+    # 3) Bound concurrency (rate limits!)
+    sem = asyncio.Semaphore(3)
+    async def limited(i):
+        async with sem:
+            return await call_llm(i)
+
+    # 4) Timeouts (3.11+)
+    try:
+        async with asyncio.timeout(2):
+            await call_llm(1)
+    except TimeoutError:
+        ...
+
+    # 5) Blocking or CPU-bound work: don't block the event loop
+    data = await asyncio.to_thread(open("big.txt").read)
+
+    # 6) Producer/consumer
+    q: asyncio.Queue[str] = asyncio.Queue(maxsize=100)
+
+    # 7) Handle errors from a TaskGroup
+    try:
+        async with asyncio.TaskGroup() as tg: ...
+    except* ValueError as eg:
+        for e in eg.exceptions: print(e)
+
+asyncio.run(main())</code></pre>
+  <ul>
+    <li><b>Concurrency, not parallelism</b>: one thread runs one event loop, and tasks switch only at <code>await</code>. Great for I/O such as LLM calls, HTTP and databases.</li>
+    <li><b>Cancellation</b> raises <code>CancelledError</code> at the <code>await</code> point. Always clean up in <code>finally</code>. Never swallow it, or re-raise it after cleanup.</li>
+    <li>Keep a reference to tasks from <code>create_task</code>. If you don't, they can be garbage-collected while they run.</li>
+    <li>Async generators (<code>async def ... yield</code>) are how streaming works, including MAF's <code>ResponseStream</code>. Close them with <code>async with</code> or <code>aclose()</code>.</li>
+    <li>Debugging: <code>asyncio.run(main(), debug=True)</code>. In 3.14 you can inspect a live process with <code>python -m asyncio pstree &lt;pid&gt;</code>.</li>
+    <li>Mixing sync and async: you can't call <code>asyncio.run()</code> inside a running loop (Jupyter). Use <code>await</code> there instead.</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="py-concurrency">21. GIL, free-threading, concurrency choices</h2>
+  <table>
+    <tr><th>Workload</th><th>Tool</th><th>Why</th></tr>
+    <tr><td>Many I/O calls (LLM, HTTP, DB)</td><td><code>asyncio</code></td><td>Thousands of concurrent waits on one thread, with little overhead</td></tr>
+    <tr><td>Blocking I/O libraries</td><td><code>ThreadPoolExecutor</code> / <code>asyncio.to_thread</code></td><td>The GIL is released during blocking I/O</td></tr>
+    <tr><td>CPU-bound (standard GIL build)</td><td><code>ProcessPoolExecutor</code>, <code>multiprocessing</code>, <code>concurrent.interpreters</code> (3.14)</td><td>Each process or interpreter has its own GIL</td></tr>
+    <tr><td>CPU-bound (free-threaded 3.14t/3.15t)</td><td>Plain threads</td><td>True parallelism. Single-threaded code runs about 5–10% slower, and C extensions must declare free-threading support</td></tr>
+    <tr><td>Numeric work</td><td>NumPy, Polars, Numba</td><td>Work runs in native code, which releases the GIL</td></tr>
+  </table>
+  <p class="muted">The GIL makes single bytecodes atomic, <b>not</b> your operations: <code>x += 1</code> is still a race. Use a <code>threading.Lock</code>. Free-threading makes correct locking even more important.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="py-tooling">22. Packaging, tooling, testing (2026 defaults)</h2>
+  <div class="grid">
+    <div class="box">
+      <h4>Project tooling</h4>
+<pre class="cmd"><code>uv init my-agent &amp;&amp; cd my-agent
+uv add agent-framework pydantic
+uv add --dev pytest pytest-asyncio ruff pyright
+uv run pytest
+uv run ruff check --fix . &amp;&amp; uv run ruff format .
+uv lock   # reproducible uv.lock</code></pre>
+      <ul>
+        <li><code>pyproject.toml</code> is the single source of config (PEP 621). The <code>src/</code> layout is recommended.</li>
+        <li><b>uv</b> (Astral) replaces pip, venv, pip-tools and pyenv. <b>ruff</b> replaces flake8, isort and black.</li>
+        <li>Version-agnostic lockfile standard: <code>pylock.toml</code> (PEP 751).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h4>Testing agents</h4>
+<pre><code>import pytest
+from unittest.mock import AsyncMock
+
+@pytest.mark.asyncio
+async def test_tool_is_called(monkeypatch):
+    fake = AsyncMock(return_value="22°C")
+    monkeypatch.setattr("app.tools.weather_api", fake)
+    out = await get_weather("Lima")
+    fake.assert_awaited_once_with("Lima")
+
+@pytest.fixture
+def agent(fake_chat_client):    # implements SupportsChatGetResponse
+    return Agent(client=fake_chat_client, instructions="t")</code></pre>
+      <ul>
+        <li>Unit tests: tools and executors as plain functions, with a <b>fake chat client</b> so runs are deterministic.</li>
+        <li>Integration tests: record and replay, or run evals against a real model in a separate CI stage.</li>
+        <li>Also useful: <code>pytest.mark.parametrize</code>, <code>hypothesis</code> for property-based tests, <code>coverage</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="py-gotchas">23. Python gotchas interviewers love</h2>
+<pre><code># 1. Mutable default argument: the default is created ONCE, when the function is defined
+def add(x, acc=[]):         # BUG: shared across calls
+    acc.append(x); return acc
+def add(x, acc=None):       # FIX
+    acc = [] if acc is None else acc
+
+# 2. Late-binding closures
+fs = [lambda: i for i in range(3)];  [f() for f in fs]   # [2, 2, 2]
+fs = [lambda i=i: i for i in range(3)]                   # [0, 1, 2]
+
+# 3. Shallow copy
+grid = [[0]*3]*3; grid[0][0] = 1      # all rows change. Use [[0]*3 for _ in range(3)]
+
+# 4. is vs ==
+a = 1000; b = 1000; a is b            # implementation-dependent. Use == for values; `is` only for None or sentinels
+
+# 5. Changing a dict while iterating over it → RuntimeError. Iterate over list(d) instead.
+
+# 6. Forgetting await
+result = agent.run("hi")              # a coroutine/stream object, not a response!
+
+# 7. Blocking the event loop
+async def bad(): time.sleep(5)        # freezes every task. Use await asyncio.sleep() / to_thread
+
+# 8. Swallowing exceptions
+try: ...
+except Exception: pass                # hides bugs. Catch specific errors, log, re-raise
+
+# 9. Float equality: 0.1 + 0.2 == 0.3 → False. Use math.isclose or Decimal for money</code></pre>
+
+  <!-- =============================================================== -->
+  <h2 id="qa-maf">24. Interview Q&amp;A: Microsoft Agent Framework</h2>
+
+  <details><summary>What is MAF, and why did Microsoft build it instead of continuing SK and AutoGen?</summary>
+    <p>It unifies two overlapping projects. AutoGen had strong multi-agent research patterns but a weak enterprise story. Semantic Kernel was
+    enterprise-ready but agent orchestration was bolted on. MAF has one programming model across .NET and Python, typed graph workflows with
+    checkpointing, OTel built in, open standards (MCP, A2A, OpenAPI), and it is provider-neutral. SK and AutoGen continue in maintenance or support mode. New features go into MAF.</p></details>
+
+  <details><summary>Agent vs Workflow: how do you decide?</summary>
+    <p>An agent is for when the LLM should choose the steps (open-ended, conversational). A workflow is for when <i>you</i> know the steps:
+    explicit control flow, typed messages, parallel branches, approvals, resumable long-running runs. They compose: a workflow node can be
+    an agent, and <code>workflow.as_agent()</code> makes a workflow look like an agent. Start simple: one agent with tools. Add a workflow when you need control or durability.</p></details>
+
+  <details><summary>Explain the superstep execution model.</summary>
+    <p>The model is Pregel-style bulk synchronous parallel. In each superstep, every executor that has pending messages runs concurrently.
+    Messages they send are queued and delivered only in the next superstep, after a barrier. This makes runs deterministic and replayable,
+    gives natural checkpoint boundaries, and makes fan-in simple (the aggregator waits for all inputs). The trade-off is that a slow branch holds up the barrier.</p></details>
+
+  <details><summary>How do you add human approval before a tool with side effects runs?</summary>
+    <p>For a single agent: <code>@tool(approval_mode="always_require")</code>. The run returns with <code>result.user_input_requests</code>.
+    Show the call to a human, then call <code>agent.run(Message(role="user", contents=[req.to_function_approval_response(True)]), session=same_session)</code>.
+    In workflows, use <code>ctx.request_info()</code> plus <code>@response_handler</code>, or answer the <code>function_approval_request</code> that arrives as a <code>request_info</code> event.
+    Add checkpointing so the wait can last hours or days.</p></details>
+
+  <details><summary>How does MAF handle conversation state? How would you scale to many instances?</summary>
+    <p><code>AgentSession</code> holds a session id, an optional service-side id (when the provider stores history, e.g. the Responses API or Foundry) and a state dict.
+    History is stored through a <code>HistoryProvider</code>. For stateless horizontal scaling, serialize the session (<code>to_dict</code>) to Redis or Cosmos,
+    or use a shared history provider, and rehydrate it on each request. Check that the session belongs to the caller.</p></details>
+
+  <details><summary>What are context providers and how would you implement RAG or memory?</summary>
+    <p>A context provider hooks into each invocation. <b>Before</b> the model call it can add instructions, messages or tools, for example retrieved documents
+    or user facts. <b>After</b> the call it can extract and store new memories. RAG means a provider that queries Azure AI Search or a vector DB using the last user message.
+    Long-term memory means Mem0, Redis, Foundry memory or <code>FileMemoryProvider</code>. Providers share <code>session.state</code>.</p></details>
+
+  <details><summary>The three kinds of middleware, and where would you put a PII filter, a retry, and a tool allow-list?</summary>
+    <p>PII redaction goes in <b>agent</b> middleware, which sees input and output once per run. Retry with backoff or model fallback goes in <b>chat</b> middleware, which wraps each model call.
+    The tool allow-list and argument validation go in <b>function</b> middleware. To short-circuit, set <code>context.result</code> and skip <code>call_next()</code>, or raise <code>MiddlewareTermination</code>.</p></details>
+
+  <details><summary>Compare Sequential, Concurrent, Handoff, Group Chat and Magentic.</summary>
+    <p>Sequential is a pipeline: each agent builds on the previous one. Concurrent fans out the same input and aggregates the results. Handoff lets agents
+    transfer control by calling a handoff tool, which suits triage and support. Group chat has a manager that picks the next speaker in a shared conversation (debate, maker-checker).
+    Magentic has a planner/manager with task and progress ledgers that delegates, tracks stalls and replans; it suits open-ended work. These are ordered by rising autonomy, cost and unpredictability.</p></details>
+
+  <details><summary>How do you observe and debug agents in production?</summary>
+    <p>Call <code>configure_otel_providers()</code> (or <code>enable_instrumentation()</code> with your own OTel setup). Spans follow the GenAI semantic conventions:
+    <code>invoke_agent</code>, <code>chat</code>, <code>execute_tool</code> and <code>invoke_workflow</code>, with token and latency metrics. Export to App Insights or Aspire.
+    Keep <code>ENABLE_SENSITIVE_DATA</code> off in production. Use DevUI locally to step through runs. Add evals in CI for quality regressions.</p></details>
+
+  <details><summary>MCP vs A2A: what's the difference?</summary>
+    <p><b>MCP</b> connects an agent to <i>tools and context</i>: servers expose tools, resources and prompts. The agent is the client.
+    <b>A2A</b> connects <i>agents to agents</i>. It treats a remote agent as an opaque peer with an agent card, tasks and streaming.
+    In MAF: <code>MCPStdioTool</code>/<code>MCPStreamableHTTPTool</code> or hosted MCP for the first, and <code>A2AAgent</code>/<code>A2AExecutor</code> for the second.</p></details>
+
+  <details><summary>How do you protect an agent against prompt injection via tools or MCP?</summary>
+    <p>Treat all tool output as untrusted data. Give tools least privilege. Require approval for side effects. Allow-list MCP servers and pin their versions.
+    Use function middleware to validate arguments. Run content-safety or Prompt Shields checks on inputs and retrieved content. Keep secrets out of prompts. Isolate code execution (hosted code interpreter or sandbox).
+    Log everything through OTel for forensics.</p></details>
+
+  <details><summary>How would you migrate an SK app to MAF?</summary>
+    <p>Remove the Kernel. Turn <code>@kernel_function</code> plugins into <code>@tool</code> functions on an <code>Agent</code>. Turn filters into middleware.
+    Replace SK chat history with <code>AgentSession</code> plus history providers. Replace the Process Framework with Workflows. Do it incrementally, one agent at a time,
+    behind the same API, with eval parity tests before switching traffic.</p></details>
+
+  <details><summary>Your workflow crashed halfway through a 2-hour run. What happens?</summary>
+    <p>With <code>checkpoint_storage</code> configured, a checkpoint exists at every superstep boundary, including pending HITL requests and executor state.
+    Restart with <code>workflow.run(checkpoint_id=..., checkpoint_storage=..., stream=True)</code>. Tools must be <b>idempotent</b>, because the in-flight superstep is re-run.
+    In production, use durable storage (Cosmos) or Durable Task hosting.</p></details>
+
+  <!-- =============================================================== -->
+  <h2 id="qa-py">25. Interview Q&amp;A: Python</h2>
+
+  <details><summary>Explain the GIL and the free-threaded build. Would you use it for an agent service?</summary>
+    <p>The GIL lets only one thread run Python bytecode at a time. It keeps memory management simple, but it blocks CPU parallelism in threads. 3.13 added an
+    experimental no-GIL build, and 3.14 made it officially supported (still opt-in). An agent service is I/O-bound (waiting on LLMs), so asyncio already scales
+    and free-threading adds little. Use free-threading for CPU-heavy pre- or post-processing, after checking that your C extensions support it.</p></details>
+
+  <details><summary>asyncio.gather vs TaskGroup?</summary>
+    <p><code>TaskGroup</code> (3.11) is structured concurrency. If one task fails, the others are cancelled and errors come back as an <code>ExceptionGroup</code>, so no task is left running unnoticed.
+    <code>gather</code> preserves order and supports <code>return_exceptions=True</code> for partial-failure collection. Prefer TaskGroup by default.</p></details>
+
+  <details><summary>How do generators save memory? When would you use them in an LLM app?</summary>
+    <p>They produce values lazily, one at a time, and keep their frame state. You can stream tokens, chunk large documents for embeddings,
+    or paginate API results without loading everything into memory. Async generators are the basis of streaming responses.</p></details>
+
+  <details><summary>What is a descriptor? Give a real example.</summary>
+    <p>A descriptor is an object with <code>__get__</code>, <code>__set__</code> and/or <code>__delete__</code> stored as a class attribute. <code>property</code>, bound methods,
+    <code>classmethod</code>, ORM fields (SQLAlchemy <code>Column</code>) and Pydantic fields all rely on it.</p></details>
+
+  <details><summary>Protocol vs ABC?</summary>
+    <p>An ABC is nominal: you must inherit from it, and abstract methods are enforced when you instantiate. A Protocol is structural: any object with the
+    right methods matches, and the type checker verifies it (and the runtime too, with <code>@runtime_checkable</code>). MAF uses protocols (<code>SupportsAgentRun</code>) so third-party classes can plug in without inheriting.</p></details>
+
+  <details><summary>What's new in 3.14 / 3.15 that you'd actually use?</summary>
+    <p>From 3.14: t-strings for safe templating of SQL, HTML or prompts. Deferred annotations, which mean fewer forward-reference quotes and faster imports. <code>compression.zstd</code>.
+    <code>asyncio</code> introspection. From 3.15: <code>lazy import</code> for faster CLI and serverless cold starts, <code>frozendict</code> for hashable config,
+    UTF-8 by default (which removes a class of Windows encoding bugs), and the Tachyon sampling profiler for low-overhead production profiling.</p></details>
+
+  <details><summary>How do you find and fix a performance problem?</summary>
+    <p>Measure first: <code>cProfile</code>/<code>profiling.sampling</code> (3.15), <code>py-spy</code>, <code>tracemalloc</code> for memory. Then fix the algorithm or data structure
+    (a set or dict lookup instead of a list scan), cache results (<code>lru_cache</code>), batch I/O, move to async, vectorize (NumPy/Polars), or use processes for CPU-bound work.</p></details>
+
+  <details><summary>How does Python manage memory?</summary>
+    <p>Mainly reference counting, which frees objects immediately, plus a cyclic garbage collector for reference cycles (incremental in 3.14). Small objects
+    come from the pymalloc arenas. To find leaks, look for global caches, reference cycles held by <code>__del__</code>, and closures holding large objects. Use <code>weakref</code> for caches.</p></details>
+
+  <!-- =============================================================== -->
+  <h2 id="drills">26. Live-coding drills (practice these out loud)</h2>
+  <ol>
+    <li><b>Async rate-limited fan-out:</b> call an LLM for N documents with at most K concurrent calls, a timeout and retries. Collect successes and failures separately.</li>
+    <li><b>A tool with Pydantic validation</b> plus an agent that uses it, with approval for "write" actions.</li>
+    <li><b>A custom Executor</b> that splits text into chunks (fan-out), summarizes each, and merges the summaries (fan-in).</li>
+    <li><b>A function middleware</b> that times every tool call and blocks a deny-list.</li>
+    <li><b>An LRU cache</b> using <code>OrderedDict</code> (<code>move_to_end</code>, <code>popitem(last=False)</code>).</li>
+    <li><b>Token-bucket rate limiter</b> (asyncio-safe).</li>
+    <li><b>Stream parser:</b> consume an async generator of text chunks and emit complete JSON lines.</li>
+  </ol>
+<pre><code># Drill 1: reference solution
+import asyncio
+from dataclasses import dataclass
+
+@dataclass
+class Outcome:
+    doc_id: str
+    ok: bool
+    value: str | None = None
+    error: str | None = None
+
+async def summarize_all(agent, docs: dict[str, str], k: int = 5, timeout: float = 30) -> list[Outcome]:
+    sem = asyncio.Semaphore(k)
+
+    @retry(times=3, delay=1.0)
+    async def one(doc_id: str, text: str) -> Outcome:
+        async with sem:
+            async with asyncio.timeout(timeout):
+                r = await agent.run(f"Summarize in 3 bullets:\n{text}")
+                return Outcome(doc_id, True, r.text)
+
+    async def safe(doc_id, text):
+        try:
+            return await one(doc_id, text)
+        except Exception as e:                 # isolate failures per document
+            return Outcome(doc_id, False, error=repr(e))
+
+    return await asyncio.gather(*(safe(d, t) for d, t in docs.items()))
+
+# Drill 5: LRU
+from collections import OrderedDict
+class LRU[K, V]:
+    def __init__(self, cap: int): self.cap, self.d = cap, OrderedDict[K, V]()
+    def get(self, k: K) -> V | None:
+        if k not in self.d: return None
+        self.d.move_to_end(k); return self.d[k]
+    def put(self, k: K, v: V) -> None:
+        self.d[k] = v; self.d.move_to_end(k)
+        if len(self.d) > self.cap: self.d.popitem(last=False)</code></pre>
+
+  <div class="callout">
+    <b>Final prep tips</b>
+    <ul>
+      <li>Build one small project before the interview: a Handoff support bot with one approval-gated tool, one MCP server, OTel to the Aspire dashboard, and a checkpointed workflow. Be ready to show it.</li>
+      <li>Say the trade-offs out loud: autonomy vs control, cost vs quality, latency vs thoroughness.</li>
+      <li>Mention the version you used ("on 1.2x, <code>run(stream=True)</code>, previously <code>run_stream</code>"). It shows real experience.</li>
+      <li>Check API names against the installed version: <code>python -c "import agent_framework, importlib.metadata as m; print(m.version('agent-framework-core'))"</code>.</li>
+    </ul>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="sources">27. Sources</h2>
+  <ul>
+    <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/">Microsoft Agent Framework Version 1.0 (DevBlogs)</a></li>
+    <li><a href="https://github.com/microsoft/agent-framework/releases/tag/python-1.0.0">GitHub release python-1.0.0</a> · <a href="https://github.com/microsoft/agent-framework/blob/main/python/README.md">Python README</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/agent-framework/overview/">Agent Framework overview (Microsoft Learn)</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/agent-framework/support/upgrade/python-2026-significant-changes">Python 2026 significant changes / upgrade guide</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/agent-framework/agents/running-agents?pivots=programming-language-python">Running agents</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval?pivots=programming-language-python">Tool approval</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/agents/middleware/?pivots=programming-language-python">Middleware</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/agents/observability?pivots=programming-language-python">Observability</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/">Workflows</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/executors?pivots=programming-language-python">Executors</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/edges?pivots=programming-language-python">Edges</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints">Checkpoints</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop">Human-in-the-loop</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/workflows/orchestrations/">Orchestrations</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/agent-framework/devui/">DevUI</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-semantic-kernel">Migrate from SK</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-autogen">Migrate from AutoGen</a></li>
+    <li><a href="https://docs.python.org/3/whatsnew/3.14.html">What's new in Python 3.14</a> · <a href="https://docs.python.org/3.15/whatsnew/3.15.html">What's new in Python 3.15</a></li>
+  </ul>
+  <p class="muted">Agent Framework releases monthly, and minor versions can rename APIs. Items tagged "verify" were not confirmed in the current Python docs.</p>
+</main>
+</body>
+</html>

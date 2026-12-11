@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senior .NET Backend Interview Playbook</title>
+<style>
+  :root {
+    --accent: #2b6cb0;
+    --bg: #ffffff;
+    --code-bg: #f4f5f7;
+    --border: #d9dee4;
+    --text: #1a202c;
+    --muted: #5a6675;
+    --good: #2f855a;
+    --bad: #c53030;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text);
+    margin: 0;
+    padding: 18px 22px;
+    background: var(--bg);
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0 0 4px;
+    color: var(--accent);
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 6px;
+  }
+  .subtitle { color: var(--muted); font-size: 10px; margin-bottom: 14px; }
+  h2 {
+    font-size: 14px;
+    margin: 0 0 8px;
+    padding: 5px 8px;
+    color: #fff;
+    background: var(--sec, var(--accent));
+    border-radius: 4px;
+  }
+  h2 small { font-weight: 400; opacity: .85; font-size: 10px; }
+  h3 { font-size: 12px; margin: 0 0 3px; color: var(--sec, var(--accent)); }
+  .s1  { --sec: #2b6cb0; }
+  .s2  { --sec: #6b46c1; }
+  .s3  { --sec: #c53030; }
+  .s4  { --sec: #c05621; }
+  .s5  { --sec: #2f855a; }
+  .s6  { --sec: #553c9a; }
+  .s7  { --sec: #b83280; }
+  .s8  { --sec: #2c7a7b; }
+  .s9  { --sec: #276749; }
+  .s10 { --sec: #4a5568; }
+  .s11 { --sec: #975a16; }
+  .s12 { --sec: #3c366b; }
+  .s13 { --sec: #1a365d; }
+  .err { text-decoration: underline wavy var(--bad); text-decoration-skip-ink: none; }
+  .ok  { color: var(--good); font-weight: 700; }
+  .x   { color: var(--bad); font-weight: 700; }
+  .columns { column-count: 2; column-gap: 16px; }
+  .card {
+    break-inside: avoid;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .label { font-weight: 700; color: var(--sec, var(--accent)); margin-top: 5px; }
+  p { margin: 3px 0; }
+  ul, ol { margin: 3px 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  code {
+    font-family: "Cascadia Code", Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin: 4px 0;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 9.5px;
+    line-height: 1.35;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .c { color: #718096; }
+  blockquote {
+    margin: 5px 0;
+    padding: 5px 9px;
+    border-left: 3px solid var(--sec, var(--accent));
+    background: #f8fafc;
+    font-style: italic;
+    color: #2d3748;
+  }
+  .good { color: var(--good); font-weight: 700; }
+  .bad { color: var(--bad); font-weight: 700; }
+  .tip {
+    border-left: 3px solid #d69e2e;
+    background: #fffbeb;
+    padding: 4px 8px;
+    margin: 5px 0;
+    font-size: 10px;
+  }
+  .tip b { color: #975a16; }
+  table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 9.5px; }
+  th, td { border: 1px solid var(--border); padding: 3px 5px; text-align: left; vertical-align: top; }
+  th { background: var(--code-bg); }
+  .key { font-weight: 700; color: var(--sec, var(--accent)); }
+  section { margin-bottom: 10px; }
+  .hero {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 5px;
+    padding: 8px 10px;
+    margin-bottom: 14px;
+    background: #f7fafc;
+  }
+  .steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0; }
+  .steps span {
+    background: var(--accent); color: #fff; font-weight: 700; font-size: 9.5px;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .steps i { color: var(--muted); font-style: normal; align-self: center; }
+  @media print {
+    body { padding: 0; font-size: 10px; }
+    h2, th, .steps span, .tip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .card { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Senior .NET Backend Interview Playbook</h1>
+<div class="subtitle">How to answer like someone who has run production systems &mdash; SQL Server &middot; async &middot; incident response &middot; ASP.NET Core &middot; API versioning &middot; design &middot; EF Core &middot; microservices &middot; AI-assisted engineering &middot; testing &middot; live coding</div>
+
+<div class="hero">
+  <b>The answer shape that works for almost every question</b>
+  <div class="steps">
+    <span>1. Restate &amp; scope</span><i>&rarr;</i><span>2. Evidence first</span><i>&rarr;</i><span>3. Hypotheses, ranked</span><i>&rarr;</i><span>4. Smallest safe fix</span><i>&rarr;</i><span>5. Prove it</span><i>&rarr;</i><span>6. Guard against regression</span>
+  </div>
+  <p>Then add <b>one concrete example</b> (&ldquo;on a previous project we&hellip;&rdquo;) and <b>one trade-off</b> (&ldquo;the cost of this is&hellip;&rdquo;). Seniority shows in trade-offs, not in lists of buzzwords.</p>
+</div>
+
+<!-- ============================ 1. SQL ============================ -->
+<section class="s1">
+<h2>1 &middot; SQL Server Performance <small>&mdash; measure the plan, not your intuition</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Diagnosing a slow query &mdash; my checklist</h3>
+    <ol>
+      <li><b>Is it the query or the wait?</b> Compare CPU time vs. elapsed time. Big gap = blocking, I/O, or memory grant waits.</li>
+      <li><b>Actual execution plan</b> (not estimated). Look for: scans on big tables, <i>Key Lookups</i> inside loops, Sort/Hash spills to tempdb, estimated vs. actual row counts far apart.</li>
+      <li><b>Bad estimates?</b> Stale statistics, parameter sniffing, or non-sargable predicates.</li>
+      <li><b>Query Store</b> &mdash; did the plan change recently? A regressed plan can be forced back while you fix the real cause.</li>
+      <li><b>Application side</b> &mdash; how many times is it called per request? A 5 ms query called 400 times is a 2 s problem.</li>
+    </ol>
+    <pre><code>SET STATISTICS IO, TIME ON;   <span class="c">-- logical reads = the number to drive down</span></code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Sargability &mdash; let the index seek</h3>
+    <table>
+      <tr><th><span class="bad">Non-sargable</span></th><th><span class="good">Sargable rewrite</span></th></tr>
+      <tr><td><code>WHERE YEAR(CreatedAt) = 2025</code></td><td><code>WHERE CreatedAt &gt;= '2025-01-01' AND CreatedAt &lt; '2026-01-01'</code></td></tr>
+      <tr><td><code>WHERE LEFT(Sku, 3) = 'ABC'</code></td><td><code>WHERE Sku LIKE 'ABC%'</code></td></tr>
+      <tr><td><code>WHERE Total * 1.2 &gt; 100</code></td><td><code>WHERE Total &gt; 100 / 1.2</code></td></tr>
+      <tr><td><code>WHERE ISNULL(Status,'') = 'A'</code></td><td><code>WHERE Status = 'A'</code></td></tr>
+      <tr><td><code>nvarchar</code> param vs <code>varchar</code> column</td><td>Match parameter types (implicit conversion kills seeks)</td></tr>
+    </table>
+    <p>Rule: <b>keep the indexed column bare</b> on one side of the comparison. If you can&rsquo;t, index a <i>computed column</i>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Clustered vs. nonclustered &mdash; the precise version</h3>
+    <ul>
+      <li><b>Clustered</b>: the B-tree whose leaf level <i>is</i> the table. One per table. Rows are ordered <i>logically</i> by key (pages aren&rsquo;t guaranteed physically contiguous).</li>
+      <li><b>Nonclustered</b>: separate B-tree; leaf holds the key + a <b>row locator</b> = the clustered key (or a RID if the table is a heap). Up to 999 per table.</li>
+      <li>Because every NC index carries the clustered key, a <b>wide clustered key bloats every index</b>.</li>
+      <li>Good clustered key: <b>narrow, unique, static, ever-increasing</b> (e.g. <code>INT IDENTITY</code>, sequential GUID). Random <code>NEWID()</code> keys cause page splits and fragmentation.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Designing a composite index</h3>
+    <p>Column order rule of thumb: <b>Equality &rarr; Range / Sort &rarr; INCLUDE</b> (columns only read).</p>
+    <pre><code><span class="c">-- Query: WHERE CustomerId = @id AND Status = 'Open'
+--        ORDER BY CreatedAt DESC  -&gt; returns Total</span>
+CREATE NONCLUSTERED INDEX IX_Orders_Customer_Status_Created
+ON dbo.Orders (CustomerId, Status, CreatedAt DESC)
+INCLUDE (Total);</code></pre>
+    <p>This is a <b>covering</b> index: seek + ordered read, no Key Lookup, no Sort operator.</p>
+    <div class="tip"><b>Filtered index</b> for skewed data: <code>... WHERE Status = 'Open'</code> &mdash; tiny index when only 2% of rows are open.</div>
+  </div>
+
+  <div class="card">
+    <h3>When indexes hurt</h3>
+    <ul>
+      <li><b>Write amplification</b>: each INSERT/UPDATE/DELETE maintains every affected index (and logs it).</li>
+      <li><b>Overlapping indexes</b>: <code>(A)</code> is redundant if <code>(A,B)</code> exists.</li>
+      <li><b>Low selectivity alone</b> (e.g. <code>IsActive</code>): optimizer will ignore it &mdash; dead weight.</li>
+      <li>More memory/buffer pool pressure, longer maintenance windows.</li>
+    </ul>
+    <p class="label">Find unused indexes</p>
+    <pre><code>SELECT OBJECT_NAME(s.object_id) AS tbl, i.name,
+       s.user_seeks, s.user_scans, s.user_lookups, s.user_updates
+FROM sys.dm_db_index_usage_stats s
+JOIN sys.indexes i ON i.object_id = s.object_id AND i.index_id = s.index_id
+WHERE s.database_id = DB_ID()
+ORDER BY s.user_updates DESC;  <span class="c">-- many updates, ~0 reads = candidate</span></code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Pagination that scales</h3>
+    <p><span class="bad">OFFSET 100000 ROWS</span> still reads and discards 100,000 rows. Use <b>keyset (seek) pagination</b>:</p>
+    <pre><code>SELECT TOP (50) Id, CreatedAt, Total
+FROM dbo.Orders
+WHERE CustomerId = @id
+  AND (CreatedAt &lt; @lastCreatedAt
+       OR (CreatedAt = @lastCreatedAt AND Id &lt; @lastId))
+ORDER BY CreatedAt DESC, Id DESC;</code></pre>
+    <p>Constant cost per page; trade-off: no &ldquo;jump to page 37&rdquo;.</p>
+  </div>
+
+  <div class="card">
+    <h3>Parameter sniffing (a favorite senior question)</h3>
+    <p>The plan is compiled for the <b>first</b> parameter value and cached. If that value is atypical (a customer with 2M rows vs. 10), every later call reuses a bad plan &rarr; &ldquo;slow for some customers only&rdquo;.</p>
+    <p class="label">Options, least to most invasive</p>
+    <ul>
+      <li>Fix the index so both plans are cheap (best).</li>
+      <li><code>OPTION (RECOMPILE)</code> on that statement &mdash; CPU cost per call.</li>
+      <li><code>OPTIMIZE FOR</code> a representative value.</li>
+      <li>Query Store plan forcing as a stop-gap; SQL Server 2022 PSP optimization can keep multiple plans.</li>
+    </ul>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 2. ASYNC ============================ -->
+<section class="s2">
+<h2>2 &middot; Async, Concurrency &amp; Deadlocks <small>&mdash; threads are the scarce resource</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Three words people mix up</h3>
+    <table>
+      <tr><th>Term</th><th>Meaning</th><th>.NET tool</th></tr>
+      <tr><td class="key">Asynchronous</td><td>Don&rsquo;t hold a thread while waiting (I/O)</td><td><code>async/await</code>, <code>Task</code></td></tr>
+      <tr><td class="key">Concurrent</td><td>Multiple operations in progress at once</td><td><code>Task.WhenAll</code>, channels</td></tr>
+      <tr><td class="key">Parallel</td><td>Multiple operations executing at the same instant on different cores (CPU)</td><td><code>Parallel.For</code>, PLINQ</td></tr>
+    </table>
+    <p>Async is about <b>scalability</b> (more requests per thread), not making a single request faster. Concurrency is what makes a request faster.</p>
+  </div>
+
+  <div class="card">
+    <h3>Concurrent I/O, with limits</h3>
+    <pre><code><span class="c">// Independent calls: run concurrently</span>
+var userTask   = users.GetAsync(id, ct);
+var ordersTask = orders.GetForUserAsync(id, ct);
+await Task.WhenAll(userTask, ordersTask);
+var (user, list) = (userTask.Result, ordersTask.Result); <span class="c">// safe: already completed</span>
+
+<span class="c">// Many items: bound the fan-out so you don't DoS a dependency</span>
+await Parallel.ForEachAsync(ids,
+    new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = ct },
+    async (id, token) =&gt; await client.SyncAsync(id, token));</code></pre>
+    <div class="tip"><b>Watch out:</b> one <code>DbContext</code> cannot run two queries concurrently &mdash; <code>Task.WhenAll</code> on the same context throws.</div>
+  </div>
+
+  <div class="card">
+    <h3>Async anti-patterns I look for in code review</h3>
+    <ul>
+      <li><code>.Result</code> / <code>.Wait()</code> / <code>.GetAwaiter().GetResult()</code> &mdash; <b>sync-over-async</b>.</li>
+      <li><code>async void</code> (except event handlers) &mdash; exceptions crash the process.</li>
+      <li><code>Task.Run</code> inside ASP.NET Core to &ldquo;make it async&rdquo; &mdash; just moves work to another pool thread.</li>
+      <li>Not passing <code>CancellationToken</code> through &mdash; abandoned requests keep consuming DB time.</li>
+      <li>Fire-and-forget without error handling &mdash; use a <code>BackgroundService</code> + queue.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>The async deadlock, explained correctly</h3>
+    <p>Classic case (WinForms/WPF/old ASP.NET): code blocks the UI thread with <code>.Result</code>; the awaited task wants to resume <b>on that same thread</b> via the <code>SynchronizationContext</code> &rarr; both wait forever.</p>
+    <p><b>ASP.NET Core has no SynchronizationContext</b>, so it usually won&rsquo;t hard-deadlock &mdash; but sync-over-async still causes <b>thread-pool starvation</b>: under load, blocked threads pile up, the pool adds threads only slowly once past its minimum, and latency explodes while CPU is low.</p>
+    <p>Fix: async all the way; in libraries use <code>ConfigureAwait(false)</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Database deadlocks vs. blocking</h3>
+    <p><b>Blocking</b> = A waits for B; resolves when B commits. <b>Deadlock</b> = A waits for B <i>and</i> B waits for A; SQL Server picks a victim and kills it (<b>error 1205</b>).</p>
+    <p class="label">Investigate</p>
+    <ul><li>Deadlock graph from the <code>system_health</code> Extended Events session &mdash; shows both statements and the locked resources.</li></ul>
+    <p class="label">Prevent</p>
+    <ul>
+      <li>Touch tables/rows in a <b>consistent order</b> across code paths.</li>
+      <li><b>Short transactions</b>; never call HTTP APIs or wait for users inside one.</li>
+      <li>Index the predicates so updates lock fewer rows (scans lock more).</li>
+      <li><b>RCSI</b> (Read Committed Snapshot) &mdash; readers don&rsquo;t block writers.</li>
+      <li>Retry 1205 with bounded attempts + jitter (EF Core: <code>EnableRetryOnFailure</code>).</li>
+      <li>Optimistic concurrency (<code>rowversion</code>) when conflicts are rare.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Shared state in-process</h3>
+    <ul>
+      <li>Prefer <b>immutability</b> and <code>ConcurrentDictionary</code> over manual locks.</li>
+      <li><code>lock</code> cannot contain <code>await</code> &mdash; use <code>SemaphoreSlim.WaitAsync()</code>.</li>
+      <li>Producer/consumer: <code>System.Threading.Channels</code> with a bounded capacity (gives back-pressure).</li>
+      <li>Multiple instances? In-process locks don&rsquo;t help &mdash; use DB constraints, optimistic concurrency or a distributed lock.</li>
+    </ul>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 3. PRODUCTION ============================ -->
+<section class="s3">
+<h2>3 &middot; Production Incidents <small>&mdash; mitigate first, then root-cause</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>&ldquo;Production is slow but there are no errors&rdquo;</h3>
+    <ol>
+      <li><b>Scope it</b>: which endpoints, tenants, regions? Since when? Did a deploy, config change, data growth or traffic spike coincide?</li>
+      <li><b>Mitigate if users hurt</b>: rollback, feature flag off, scale out &mdash; buy time before investigating.</li>
+      <li><b>Look at percentiles</b>, not averages: p50 fine + p99 bad = contention, GC, or a specific data shape.</li>
+      <li><b>Trace one slow request end to end</b> (OpenTelemetry / Application Insights): where does the time go &mdash; DB, downstream HTTP, or our own code?</li>
+      <li><b>Drill into that layer</b> with the right tool (table &rarr;).</li>
+      <li><b>Fix the dominant cost</b>, verify with the same metric, load-test if the fix is risky.</li>
+      <li><b>Prevent</b>: SLO alert on p95/p99, a performance test or a query-count assertion.</li>
+    </ol>
+    <blockquote>&ldquo;No errors only means nothing threw. Latency is a symptom of something saturating &mdash; CPU, threads, connections, locks, or a dependency &mdash; so I find which resource is saturated before changing any code.&rdquo;</blockquote>
+  </div>
+
+  <div class="card">
+    <h3>Symptom &rarr; likely cause &rarr; tool</h3>
+    <table>
+      <tr><th>Symptom</th><th>Usual suspects</th><th>Tool</th></tr>
+      <tr><td>High CPU, DB idle</td><td>Hot loop, serialization, regex, LINQ over big in-memory lists</td><td><code>dotnet-trace</code>, profiler</td></tr>
+      <tr><td>Low CPU, high latency</td><td>Thread-pool starvation, lock contention, slow dependency</td><td><code>dotnet-counters</code> (queue length, thread count)</td></tr>
+      <tr><td>Timeouts getting a DB connection</td><td>Pool exhaustion: leaked connections, long transactions</td><td>Pool counters, <code>sys.dm_exec_requests</code></td></tr>
+      <tr><td>Memory grows until restart</td><td>Unbounded cache, static collections, event-handler leaks</td><td><code>dotnet-dump</code> / <code>dotnet-gcdump</code> diff</td></tr>
+      <tr><td>Slow for one tenant</td><td>Data volume, parameter sniffing, missing tenant index</td><td>Trace filtered by tenant, Query Store</td></tr>
+      <tr><td>Periodic spikes</td><td>Gen2 GC, cron jobs, cache expiry stampede</td><td>GC counters, timeline correlation</td></tr>
+      <tr><td>Slow after deploy</td><td>N+1 introduced, new query, config change</td><td>Diff + query count per request</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Memory leak in .NET &mdash; how I&rsquo;d hunt it</h3>
+    <ul>
+      <li>Confirm it&rsquo;s managed: GC heap size trending up across Gen2 collections (vs. native/unmanaged growth).</li>
+      <li>Take two heap dumps minutes apart; diff by type &mdash; what count keeps growing and <b>who roots it</b>?</li>
+      <li>Typical roots: static <code>Dictionary</code> caches, <code>IMemoryCache</code> without size limit/expiry, subscribing to a long-lived event and never unsubscribing, <code>HttpClient</code> created per call, captured closures in singletons.</li>
+      <li>Fix + guard: cache <code>SizeLimit</code>, alert on working set growth rate.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Cache stampede (bonus scenario)</h3>
+    <p>A hot cache key expires; 500 requests miss at once and all hit the DB. Fixes: lock/single-flight per key, jittered expiry, refresh-ahead, or <b><code>HybridCache</code></b> (.NET 9), which has built-in stampede protection.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 4. MIDDLEWARE ============================ -->
+<section class="s4">
+<h2>4 &middot; ASP.NET Core Middleware <small>&mdash; the pipeline is an ordered chain</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>What it is, in one breath</h3>
+    <p>Each middleware receives <code>HttpContext</code> and a <code>next</code> delegate; it can act <b>before</b>, call <code>next</code>, act <b>after</b>, or <b>short-circuit</b> (not call next). Registration order <i>is</i> execution order &mdash; and the reverse on the way out.</p>
+    <pre><code>app.UseExceptionHandler("/error");  <span class="c">// first: catches everything below</span>
+app.UseHttpsRedirection();
+app.UseRouting();
+app.UseCors();
+app.UseAuthentication();            <span class="c">// who are you?</span>
+app.UseAuthorization();             <span class="c">// are you allowed? (needs identity)</span>
+app.UseRateLimiter();
+app.MapControllers();</code></pre>
+    <div class="tip"><b>Classic bug:</b> <code>UseAuthorization</code> before <code>UseAuthentication</code> &rarr; every user looks anonymous.</div>
+  </div>
+
+  <div class="card">
+    <h3>Correlation ID + timing, done robustly</h3>
+    <pre><code>public sealed class CorrelationMiddleware(
+    RequestDelegate next, ILogger&lt;CorrelationMiddleware&gt; log)
+{
+    private const string Header = "X-Correlation-ID";
+
+    public async Task InvokeAsync(HttpContext ctx)
+    {
+        var id = ctx.Request.Headers[Header].FirstOrDefault()
+                 ?? Guid.NewGuid().ToString("N");
+        ctx.Response.Headers[Header] = id;
+
+        using var scope = log.BeginScope(
+            new Dictionary&lt;string, object&gt; { ["CorrelationId"] = id });
+        var start = Stopwatch.GetTimestamp();
+        try
+        {
+            await next(ctx);
+        }
+        finally  <span class="c">// log even when an exception bubbles up</span>
+        {
+            log.LogInformation("{Method} {Path} -&gt; {Status} in {Ms:F1} ms",
+                ctx.Request.Method, ctx.Request.Path,
+                ctx.Response.StatusCode,
+                Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }
+    }
+}
+<span class="c">// app.UseMiddleware&lt;CorrelationMiddleware&gt;();</span></code></pre>
+    <p>Middleware is constructed <b>once</b> (singleton-like): inject scoped services as <code>InvokeAsync</code> parameters, not via the constructor.</p>
+  </div>
+
+  <div class="card">
+    <h3>Where does this logic belong?</h3>
+    <table>
+      <tr><th>Mechanism</th><th>Scope</th><th>Use for</th></tr>
+      <tr><td class="key">Middleware</td><td>Every request, before routing knowledge</td><td>Correlation IDs, exception handling, CORS, rate limiting, security headers</td></tr>
+      <tr><td class="key">Endpoint / MVC filters</td><td>Specific controllers/actions; knows model binding</td><td>Validation, auditing per action, idempotency keys</td></tr>
+      <tr><td class="key"><code>DelegatingHandler</code></td><td>Outgoing <code>HttpClient</code> calls</td><td>Auth tokens to downstream APIs, retries, outbound logging</td></tr>
+      <tr><td class="key">Domain services</td><td>Business use case</td><td>Business rules &mdash; never in middleware</td></tr>
+    </table>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 5. API VERSIONING ============================ -->
+<section class="s12">
+<h2>5 &middot; API Versioning <small>&mdash; a public contract is a promise; version only when you must break it</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Breaking vs. non-breaking changes</h3>
+    <table>
+      <tr><th><span class="good">Safe (no new version)</span></th><th><span class="bad">Breaking (new version)</span></th></tr>
+      <tr><td>Add an optional request field</td><td>Add a <b>required</b> request field</td></tr>
+      <tr><td>Add a response field</td><td>Remove or rename a response field</td></tr>
+      <tr><td>Add a new endpoint</td><td>Change a field&rsquo;s type or meaning (<code>price</code> in cents vs. dollars)</td></tr>
+      <tr><td>Add an enum value <i>if clients are tolerant readers</i></td><td>Change status codes, error shape, auth, or pagination semantics</td></tr>
+      <tr><td>Relax validation</td><td>Tighten validation on existing input</td></tr>
+    </table>
+    <p>First choice: <b>evolve without breaking</b>. Additive changes, tolerant readers that ignore unknown fields, and <b>expand &rarr; migrate &rarr; contract</b> (add the new field, move clients over, remove the old one later).</p>
+  </div>
+
+  <div class="card">
+    <h3>Where the version lives</h3>
+    <table>
+      <tr><th>Strategy</th><th>Example</th><th>Trade-off</th></tr>
+      <tr><td class="key">URL path</td><td><code>/api/v2/orders</code></td><td>Most visible, easy to route, cache and test in a browser. Purists say the URI should identify the resource, not its representation.</td></tr>
+      <tr><td class="key">Query string</td><td><code>/api/orders?api-version=2.0</code></td><td>Easy to add, keeps a stable path; Azure REST APIs use it. Easy to forget.</td></tr>
+      <tr><td class="key">Header</td><td><code>X-Api-Version: 2.0</code></td><td>Clean URLs; invisible in logs and links, needs <code>Vary</code> for caches.</td></tr>
+      <tr><td class="key">Media type</td><td><code>Accept: application/vnd.acme.order.v2+json</code></td><td>Most &ldquo;RESTful&rdquo;; versions per resource; hardest for clients and tooling.</td></tr>
+    </table>
+    <p>What matters more than the choice: <b>pick one, apply it consistently</b>, and decide the default when no version is sent.</p>
+  </div>
+
+  <div class="card">
+    <h3>ASP.NET Core: <code>Asp.Versioning</code> (controllers)</h3>
+    <pre><code><span class="c">// NuGet: Asp.Versioning.Mvc + Asp.Versioning.Mvc.ApiExplorer</span>
+builder.Services.AddApiVersioning(o =&gt;
+{
+    o.DefaultApiVersion = new ApiVersion(1, 0);
+    o.AssumeDefaultVersionWhenUnspecified = true;
+    o.ReportApiVersions = true;  <span class="c">// api-supported-versions header</span>
+    o.ApiVersionReader = ApiVersionReader.Combine(
+        new UrlSegmentApiVersionReader(),
+        new HeaderApiVersionReader("X-Api-Version"));
+})
+.AddMvc()
+.AddApiExplorer(o =&gt;
+{
+    o.GroupNameFormat = "'v'VVV";        <span class="c">// one Swagger doc per version</span>
+    o.SubstituteApiVersionInUrl = true;
+});
+
+[ApiController]
+[ApiVersion(1.0, Deprecated = true)]
+[ApiVersion(2.0)]
+[Route("api/v{version:apiVersion}/orders")]
+public class OrdersController(IOrderService orders) : ControllerBase
+{
+    [HttpGet("{id:int}"), MapToApiVersion(1.0)]
+    public async Task&lt;OrderV1&gt; GetV1(int id, CancellationToken ct)
+        =&gt; OrderV1.From(await orders.GetAsync(id, ct));
+
+    [HttpGet("{id:int}"), MapToApiVersion(2.0)]
+    public async Task&lt;OrderV2&gt; GetV2(int id, CancellationToken ct)
+        =&gt; OrderV2.From(await orders.GetAsync(id, ct));
+}</code></pre>
+    <p>Note that the versions differ only in the <b>contract (DTO)</b>. Both call the same domain service, so business logic isn&rsquo;t duplicated.</p>
+  </div>
+
+  <div class="card">
+    <h3>Minimal APIs</h3>
+    <pre><code><span class="c">// NuGet: Asp.Versioning.Http</span>
+var versions = app.NewApiVersionSet()
+    .HasApiVersion(new ApiVersion(1, 0))
+    .HasApiVersion(new ApiVersion(2, 0))
+    .ReportApiVersions()
+    .Build();
+
+var orders = app.MapGroup("/api/v{version:apiVersion}/orders")
+                .WithApiVersionSet(versions);
+
+orders.MapGet("/{id:int}", GetOrderV1).MapToApiVersion(new ApiVersion(1, 0));
+orders.MapGet("/{id:int}", GetOrderV2).MapToApiVersion(new ApiVersion(2, 0));</code></pre>
+    <div class="tip"><b>Unsupported version requested?</b> The library answers <code>400</code> with a ProblemDetails body (<code>UnsupportedApiVersion</code>) instead of silently serving another version.</div>
+  </div>
+
+  <div class="card">
+    <h3>Deprecation and sunset &mdash; the part people forget</h3>
+    <ol>
+      <li><b>Announce</b>: mark the version deprecated; responses carry <code>api-deprecated-versions</code>, plus <code>Deprecation</code> and <code>Sunset</code> headers (RFC 9745 / RFC 8594) with a link to the migration guide.</li>
+      <li><b>Measure</b>: log the version on every request and track usage per client. You can&rsquo;t retire what you can&rsquo;t see.</li>
+      <li><b>Migrate</b>: contact the remaining consumers directly; give a dated deadline.</li>
+      <li><b>Retire</b>: remove only when traffic is near zero; return <code>410 Gone</code> with a pointer to the new version.</li>
+    </ol>
+    <p>Typical policy: support <b>current + previous</b> major version, with a published deprecation window (e.g. 6&ndash;12 months for external clients).</p>
+  </div>
+
+  <div class="card">
+    <h3>Versioning beyond HTTP</h3>
+    <ul>
+      <li><b>Messages/events</b>: consumers deploy independently, so evolve schemas additively; include a schema version or use a schema registry (Avro/Protobuf compatibility rules).</li>
+      <li><b>gRPC / Protobuf</b>: never reuse or renumber field tags; mark removed fields <code>reserved</code>; breaking changes go in a new package (<code>orders.v2</code>).</li>
+      <li><b>Internal APIs</b> you deploy together with every consumer often don&rsquo;t need versions; coordinate the change instead.</li>
+      <li><b>Contract tests</b> (e.g. Pact) catch an accidental breaking change in CI before a consumer does.</li>
+    </ul>
+    <blockquote>&ldquo;I try hard not to need a new version: additive changes and tolerant readers cover most cases. When I must break the contract, I use URL versioning for external APIs because it&rsquo;s explicit, keep one domain service behind version-specific DTOs, and plan the sunset on day one: deprecation headers, per-version usage metrics, and a dated retirement.&rdquo;</blockquote>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 6. SOLID ============================ -->
+<section class="s5">
+<h2>6 &middot; SOLID <small>&mdash; know the smell each principle cures</small></h2>
+<div class="card">
+  <table>
+    <tr><th style="width:16%">Principle</th><th style="width:26%">Smell when violated</th><th style="width:30%">Fix</th><th>Over-applied looks like&hellip;</th></tr>
+    <tr><td class="key">Single Responsibility</td><td>A 2,000-line <code>OrderService</code> that prices, persists, emails and exports PDFs</td><td>Split by <i>reason to change</i> / actor: pricing, persistence, notifications</td><td>50 one-method classes that must be read together</td></tr>
+    <tr><td class="key">Open/Closed</td><td>A <code>switch (paymentType)</code> edited for every new provider</td><td>Strategy: <code>IPaymentGateway</code> per provider, resolved from DI</td><td>Plugin architecture for something that changes once a year</td></tr>
+    <tr><td class="key">Liskov Substitution</td><td>Subclass throws <code>NotSupportedException</code> or tightens preconditions</td><td>Rethink hierarchy; prefer composition / smaller interfaces</td><td>&mdash;</td></tr>
+    <tr><td class="key">Interface Segregation</td><td>Fakes in tests that implement 20 methods to use 2</td><td>Role interfaces: <code>IOrderReader</code>, <code>IOrderWriter</code></td><td>One interface per method</td></tr>
+    <tr><td class="key">Dependency Inversion</td><td>Business code <code>new</code>s up <code>SqlConnection</code> or calls the Stripe SDK directly</td><td>Depend on an abstraction owned by the domain; wire up in composition root</td><td>An interface for every class, each with one implementation forever</td></tr>
+  </table>
+  <blockquote>&ldquo;SOLID is a tool for managing change, so I apply it where change actually happens. I&rsquo;ll introduce an abstraction at a boundary &mdash; payments, messaging, time, external APIs &mdash; because that&rsquo;s where I need test seams and swappability. For stable internal logic I keep it simple and refactor when a second variation actually shows up.&rdquo;</blockquote>
+</div>
+</section>
+
+<!-- ============================ 7. EF CORE ============================ -->
+<section class="s6">
+<h2>7 &middot; EF Core <small>&mdash; know what SQL your LINQ produces</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Tracking modes</h3>
+    <table>
+      <tr><th>Mode</th><th>Change tracking</th><th>Identity resolution</th><th>Use</th></tr>
+      <tr><td class="key">Default (tracking)</td><td>Yes</td><td>Yes</td><td>Load &rarr; modify &rarr; <code>SaveChanges</code></td></tr>
+      <tr><td class="key"><code>AsNoTracking()</code></td><td>No</td><td>No (duplicate instances possible)</td><td>Read-only entity queries</td></tr>
+      <tr><td class="key"><code>AsNoTrackingWithIdentityResolution()</code></td><td>No</td><td>Yes</td><td>Read-only graphs with shared references</td></tr>
+    </table>
+    <p><b>Nuance interviewers like:</b> projecting to a DTO with <code>Select</code> returns non-entity types, which are <b>never tracked</b> &mdash; <code>AsNoTracking()</code> there is harmless but redundant.</p>
+    <p>Set it globally for read-heavy apps: <code>UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>N+1, and the fix by situation</h3>
+    <pre><code><span class="c">// BAD: 1 query for orders + 1 per order (lazy loading)</span>
+foreach (var o in await db.Orders.ToListAsync())
+    total += o.Items.Count;
+
+<span class="c">// GOOD (read API): project; one SQL query, only needed columns</span>
+var rows = await db.Orders
+    .Where(o =&gt; o.CustomerId == customerId)
+    .Select(o =&gt; new OrderRow(o.Id, o.Total, o.Items.Count))
+    .ToListAsync(ct);
+
+<span class="c">// GOOD (need entities to modify): eager load</span>
+var orders = await db.Orders.Include(o =&gt; o.Items)
+    .Where(o =&gt; o.CustomerId == customerId)
+    .ToListAsync(ct);</code></pre>
+    <p><b>Cartesian explosion</b>: several collection <code>Include</code>s multiply rows &rarr; use <code>.AsSplitQuery()</code> (trade-off: multiple round trips, no single-snapshot consistency).</p>
+  </div>
+
+  <div class="card">
+    <h3>Other EF Core performance levers</h3>
+    <ul>
+      <li><b>Bulk ops without loading</b> (EF 7+): <code>ExecuteUpdateAsync</code> / <code>ExecuteDeleteAsync</code>.</li>
+      <li><b>See the SQL</b>: <code>.ToQueryString()</code> or <code>LogTo(Console.WriteLine)</code> in dev.</li>
+      <li>Filter <b>before</b> materializing: <code>ToList()</code> then <code>Where</code> = filtering in memory.</li>
+      <li><code>DbContext</code> is <b>scoped and not thread-safe</b>; use <code>IDbContextFactory</code> for background/parallel work.</li>
+      <li><code>AddDbContextPool</code> reduces allocation for high-throughput APIs.</li>
+      <li>Compiled queries (<code>EF.CompileAsyncQuery</code>) for very hot paths.</li>
+      <li>Concurrency tokens (<code>[Timestamp]</code> / rowversion) &rarr; <code>DbUpdateConcurrencyException</code> instead of lost updates.</li>
+    </ul>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 8. AI ============================ -->
+<section class="s7">
+<h2>8 &middot; AI-Assisted &amp; Agentic Engineering <small>&mdash; speed with accountability</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Assistant vs. agent</h3>
+    <table>
+      <tr><th></th><th>Assistant (chat / completion)</th><th>Agent</th></tr>
+      <tr><td class="key">Unit of work</td><td>One suggestion</td><td>A goal (&ldquo;add endpoint + tests&rdquo;)</td></tr>
+      <tr><td class="key">Loop</td><td>Human drives every step</td><td>Plan &rarr; act with tools &rarr; observe &rarr; iterate</td></tr>
+      <tr><td class="key">Tools</td><td>None / read context</td><td>Read/edit files, run builds, tests, CLIs</td></tr>
+      <tr><td class="key">Human role</td><td>Author</td><td>Spec writer, reviewer, approver</td></tr>
+    </table>
+    <p>Examples: GitHub Copilot (completion, chat, agent mode, coding agent on issues), Claude Code / Claude in IDE and on GitHub.</p>
+  </div>
+
+  <div class="card">
+    <h3>How I make agents productive</h3>
+    <ul>
+      <li><b>Context files</b> in the repo (e.g. <code>CLAUDE.md</code>, <code>.github/copilot-instructions.md</code>): build/test commands, architecture rules, naming conventions.</li>
+      <li><b>Spec first</b>: acceptance criteria, constraints (&ldquo;don&rsquo;t change the schema&rdquo;), examples of input/output.</li>
+      <li><b>Small tasks</b> with a verifiable finish line &mdash; &ldquo;tests pass&rdquo;, not &ldquo;make it better&rdquo;.</li>
+      <li><b>Ask for a plan before code</b> on anything non-trivial; correct the plan, it&rsquo;s cheaper than correcting the diff.</li>
+      <li>Let it run the tests itself so it iterates on real feedback.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Spec-Driven Development (SDD)</h3>
+    <p>The specification &mdash; <i>what</i> and <i>why</i> &mdash; becomes the source of truth that drives the plan, the task breakdown, the implementation and the verification. GitHub Spec Kit popularized a <b>specify &rarr; plan &rarr; tasks &rarr; implement &rarr; converge</b> flow with human review gates between phases.</p>
+    <p>Why it matters with agents: an agent fills ambiguity with guesses; a spec removes the ambiguity <i>before</i> code exists.</p>
+  </div>
+
+  <div class="card">
+    <h3>Spec Kit commands, in order</h3>
+    <table>
+      <tr><th style="width:34%">Command</th><th>Purpose</th></tr>
+      <tr><td class="key"><code>/speckit-constitution</code></td><td>Establish project principles: security, testing, architecture, and documentation standards</td></tr>
+      <tr><td class="key"><code>/speckit-specify</code></td><td>Describe <b>what</b> to build and <b>why</b> &mdash; without choosing the tech stack</td></tr>
+      <tr><td class="key"><code>/speckit-clarify</code></td><td>Resolve ambiguities through targeted questions before planning</td></tr>
+      <tr><td class="key"><code>/speckit-plan</code></td><td>Choose the architecture and technology stack; produce design artifacts</td></tr>
+      <tr><td class="key"><code>/speckit-checklist</code></td><td>Create a requirements-quality checklist before task breakdown</td></tr>
+      <tr><td class="key"><code>/speckit-tasks</code></td><td>Generate a dependency-ordered <code>tasks.md</code></td></tr>
+      <tr><td class="key"><code>/speckit-analyze</code></td><td>Detect conflicts, gaps, and ambiguities across spec, plan, and tasks</td></tr>
+      <tr><td class="key"><code>/speckit-implement</code></td><td>Execute tasks in dependency order</td></tr>
+      <tr><td class="key"><code>/speckit-converge</code></td><td>Verify the implementation matches spec, plan, and tasks; add missing tasks if gaps remain</td></tr>
+    </table>
+    <div class="tip"><b>Smaller feature?</b> Short path: <code>specify</code> &rarr; <code>plan</code> &rarr; <code>tasks</code> &rarr; <code>implement</code> &rarr; <code>converge</code>.</div>
+  </div>
+
+  <div class="card">
+    <h3>Q: What artifacts does Spec Kit produce?</h3>
+    <table>
+      <tr><th>Artifact</th><th>Captures</th></tr>
+      <tr><td class="key"><code>spec.md</code></td><td>User needs and expected behavior (the <i>what</i> and <i>why</i>)</td></tr>
+      <tr><td class="key"><code>plan.md</code></td><td>Technical decisions and architecture (the <i>how</i>)</td></tr>
+      <tr><td class="key"><code>tasks.md</code></td><td>Actionable, ordered implementation work</td></tr>
+    </table>
+    <p>Checklists and analysis outputs validate consistency before and during implementation.</p>
+    <blockquote>&ldquo;I keep the spec tech-agnostic so the business intent survives a change of stack. The constitution encodes our non-negotiables &mdash; testing, security &mdash; so every plan the agent produces is checked against them, and <code>analyze</code> and <code>converge</code> catch drift between what we agreed and what got built.&rdquo;</blockquote>
+  </div>
+
+  <div class="card">
+    <h3>Risks and my guardrails</h3>
+    <table>
+      <tr><th>Risk</th><th>Guardrail</th></tr>
+      <tr><td>Plausible but wrong code, invented APIs</td><td>Tests + compile + human review of every diff</td></tr>
+      <tr><td>Security holes (injection, missing authz)</td><td>SAST, security review checklist, least-privilege tokens for the agent</td></tr>
+      <tr><td>Leaking secrets / customer data</td><td>Only approved tools; no secrets in prompts or context files</td></tr>
+      <tr><td>Prompt injection via issues, docs, web pages</td><td>Treat fetched content as data; sandbox, require approval for risky commands</td></tr>
+      <tr><td>Silent scope creep in large diffs</td><td>Small PRs, ask the agent to summarize what it changed and why</td></tr>
+    </table>
+    <blockquote>&ldquo;The agent accelerates the typing; I&rsquo;m still accountable for the design, the security and whether it solves the business problem.&rdquo;</blockquote>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 9. PATTERNS ============================ -->
+<section class="s8">
+<h2>9 &middot; Observer, Events &amp; CQRS <small>&mdash; decoupling has a price</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Observer &mdash; three scales in .NET</h3>
+    <table>
+      <tr><th>Scale</th><th>Mechanism</th><th>Watch out for</th></tr>
+      <tr><td class="key">In-object</td><td>C# <code>event</code> / delegates, <code>IObservable&lt;T&gt;</code></td><td>Forgetting to unsubscribe &rarr; memory leaks</td></tr>
+      <tr><td class="key">In-process</td><td>Domain events dispatched after <code>SaveChanges</code></td><td>Handler failures after commit; ordering</td></tr>
+      <tr><td class="key">Cross-service</td><td>Integration events via broker (Service Bus, RabbitMQ, Kafka)</td><td>At-least-once delivery &rarr; duplicates; eventual consistency</td></tr>
+    </table>
+    <p class="label">The dual-write problem</p>
+    <p>Saving the order and publishing <code>OrderPlaced</code> are two systems &mdash; one can fail. <b>Transactional Outbox</b>: write the event to an Outbox table in the same DB transaction; a relay publishes it afterwards. Consumers must be <b>idempotent</b> (dedupe by message ID).</p>
+  </div>
+
+  <div class="card">
+    <h3>CQRS is a spectrum, not a framework</h3>
+    <ol>
+      <li><b>Separate handlers</b>: commands and queries are different classes on the same DB. Cheap, almost always fine.</li>
+      <li><b>Separate read models</b>: queries hit views / denormalized tables / a search index updated from events. Read scale + fast UI, at the cost of <b>eventual consistency</b>.</li>
+      <li><b>Separate stores + event sourcing</b>: write side stores events. Powerful audit/replay; high complexity.</li>
+    </ol>
+    <p>CQRS &ne; event sourcing &ne; MediatR. You can do level 1 with plain interfaces:</p>
+    <pre><code>public interface ICommandHandler&lt;TCmd&gt;
+{ Task HandleAsync(TCmd cmd, CancellationToken ct); }
+
+public interface IQueryHandler&lt;TQuery, TResult&gt;
+{ Task&lt;TResult&gt; HandleAsync(TQuery q, CancellationToken ct); }
+
+<span class="c">// Command: rich domain model, validation, transaction
+// Query:   AsNoTracking projection or Dapper straight to DTO</span></code></pre>
+    <p><b>Use it when</b> reads and writes differ in shape or scale (e.g. 100:1 read ratio, dashboards). <b>Skip it</b> for CRUD-shaped domains.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 10. MICROSERVICES ============================ -->
+<section class="s13">
+<h2>10 &middot; Microservices Patterns <small>&mdash; you trade code complexity for distributed-systems complexity</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>Should this even be microservices?</h3>
+    <p>Microservices mostly solve an <b>organizational</b> problem: many teams who need to deploy on their own. They do not make code cleaner. In return you get network failures, eventual consistency and much more operational work.</p>
+    <table>
+      <tr><th>Go for it when</th><th>Stay with a modular monolith when</th></tr>
+      <tr><td>Several teams block each other&rsquo;s releases</td><td>One or two teams</td></tr>
+      <tr><td>Parts need very different scale or availability</td><td>Domain boundaries are still unclear</td></tr>
+      <tr><td>Mature CI/CD, observability and on-call</td><td>No automated deploys or distributed tracing yet</td></tr>
+    </table>
+    <blockquote>&ldquo;I&rsquo;d start with a modular monolith that has strict module boundaries, then extract a service when a boundary has proven stable and something concrete pushes for it, such as scale, release speed or team ownership.&rdquo;</blockquote>
+  </div>
+
+  <div class="card">
+    <h3>Decomposition &mdash; drawing the boundaries</h3>
+    <ul>
+      <li><b>Split by business capability / bounded context</b> (Ordering, Billing, Catalog), not by technical layer. A &ldquo;DataAccessService&rdquo; is a red flag.</li>
+      <li><b>Database per service</b>: no other service reads your tables. Share data through APIs or events only. A shared database couples deploys and schemas, and leaves you with a distributed monolith.</li>
+      <li><b>Strangler fig</b>: put a gateway or proxy in front of the monolith and move one route at a time to the new service. Each step can be rolled back.</li>
+      <li><b>Anti-corruption layer</b>: translate the legacy model at the edge so it doesn&rsquo;t spread into the new service.</li>
+    </ul>
+    <p class="label">Smells of a bad split</p>
+    <p>Every feature touches 3+ services &middot; services must be deployed together &middot; long synchronous call chains &middot; &ldquo;nano-services&rdquo; with one endpoint each.</p>
+  </div>
+
+  <div class="card">
+    <h3>Communication &mdash; sync vs. async</h3>
+    <table>
+      <tr><th>Style</th><th>Use for</th><th>Cost</th></tr>
+      <tr><td class="key">REST / gRPC</td><td>Queries that need an answer now; gRPC for fast internal calls</td><td>Temporal coupling: if B is down, A fails too. Latency adds up along the chain</td></tr>
+      <tr><td class="key">Messaging (commands / events)</td><td>State changes that other services react to</td><td>Eventual consistency, duplicates, ordering, harder debugging</td></tr>
+    </table>
+    <p class="label">Edge patterns</p>
+    <ul>
+      <li><b>API Gateway</b> (YARP, Azure APIM): one entry point for routing, auth, rate limiting and TLS.</li>
+      <li><b>Backend for Frontend (BFF)</b>: one gateway per client type (web, mobile), shaped for that UI.</li>
+      <li>Keep business logic <b>out</b> of the gateway, or it becomes a new monolith.</li>
+    </ul>
+    <div class="tip"><b>Rule of thumb:</b> no more than one synchronous hop inside a user request. Deeper chains multiply availability: 99.9%<sup>5</sup> &asymp; 99.5%.</div>
+  </div>
+
+  <div class="card">
+    <h3>Saga &mdash; transactions across services</h3>
+    <p>No distributed transaction (2PC) across services. Instead, a series of <b>local transactions</b>, each with a <b>compensating action</b> that undoes it if a later step fails.</p>
+    <table>
+      <tr><th>Step</th><th>Action</th><th>Compensation</th></tr>
+      <tr><td>1. Order</td><td>Create order (Pending)</td><td>Cancel order</td></tr>
+      <tr><td>2. Inventory</td><td>Reserve stock</td><td>Release stock</td></tr>
+      <tr><td>3. Payment</td><td>Charge card</td><td>Refund</td></tr>
+      <tr><td>4. Order</td><td>Mark Confirmed</td><td>&mdash;</td></tr>
+    </table>
+    <table>
+      <tr><th>Choreography</th><th>Orchestration</th></tr>
+      <tr><td>Each service reacts to events. No central coordinator</td><td>A saga orchestrator (state machine) sends commands</td></tr>
+      <tr><td><span class="good">+</span> loose coupling, simple for 2&ndash;3 steps</td><td><span class="good">+</span> the flow is explicit, easy to see and to time out</td></tr>
+      <tr><td><span class="bad">&minus;</span> the flow is scattered; cyclic dependencies</td><td><span class="bad">&minus;</span> the orchestrator can grow into a &ldquo;god service&rdquo;</td></tr>
+    </table>
+    <p>In .NET: MassTransit state machines, NServiceBus sagas, Durable Functions, Temporal.</p>
+    <div class="tip"><b>Senior detail:</b> compensation is a <i>semantic</i> undo, not a rollback. A refund is not &ldquo;as if it never happened&rdquo;: the customer saw the charge. Use pending states (<code>Pending</code> &rarr; <code>Confirmed</code>) so other services don&rsquo;t act on half-finished work.</div>
+  </div>
+
+  <div class="card">
+    <h3>Reliable messaging &mdash; outbox + idempotent consumer</h3>
+    <p>The <b>producer</b> uses the Transactional Outbox (section 9). The broker delivers <b>at least once</b>, so the <b>consumer</b> must handle duplicates:</p>
+    <pre><code>public async Task Handle(OrderPlaced msg, CancellationToken ct)
+{
+    <span class="c">// Inbox: has this message already been processed?</span>
+    if (await db.ProcessedMessages.AnyAsync(m =&gt; m.Id == msg.MessageId, ct))
+        return;
+
+    await reserveStock(msg.OrderId, msg.Lines, ct);
+
+    db.ProcessedMessages.Add(new ProcessedMessage(msg.MessageId));
+    await db.SaveChangesAsync(ct);   <span class="c">// same transaction as the work</span>
+}                                    <span class="c">// unique key on Id catches races</span></code></pre>
+    <ul>
+      <li><b>Ordering</b>: only guaranteed per partition or session key (e.g. <code>OrderId</code>). Design handlers to tolerate out-of-order events, for example with a version number.</li>
+      <li><b>Poison messages</b>: limit retries, then send to a <b>dead-letter queue</b>, with alerts and a replay tool.</li>
+      <li>&ldquo;Exactly once&rdquo; in practice = at-least-once delivery + idempotent processing.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Resilience &mdash; assume every call can fail</h3>
+    <table>
+      <tr><th>Pattern</th><th>Purpose</th></tr>
+      <tr><td class="key">Timeout</td><td>Never wait forever. Always set one, shorter than the caller&rsquo;s timeout</td></tr>
+      <tr><td class="key">Retry + backoff + jitter</td><td>Handle transient faults. Retry <b>idempotent</b> operations only</td></tr>
+      <tr><td class="key">Circuit breaker</td><td>Stop hammering a failing dependency; fail fast, test again later</td></tr>
+      <tr><td class="key">Bulkhead</td><td>Limit concurrency per dependency so one slow service can&rsquo;t use up every thread or connection</td></tr>
+      <tr><td class="key">Fallback</td><td>Cached or default response, or a degraded feature, instead of an error</td></tr>
+    </table>
+    <pre><code><span class="c">// Microsoft.Extensions.Http.Resilience (built on Polly v8)</span>
+builder.Services.AddHttpClient&lt;InventoryClient&gt;(c =&gt;
+        c.BaseAddress = new Uri("https://inventory"))
+    .AddStandardResilienceHandler(o =&gt;
+    {
+        o.AttemptTimeout.Timeout      = TimeSpan.FromSeconds(2);
+        o.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(10);
+        o.Retry.MaxRetryAttempts      = 3;     <span class="c">// exponential + jitter</span>
+        o.CircuitBreaker.FailureRatio = 0.5;
+    });</code></pre>
+    <div class="tip"><b>Retry storms:</b> 3 retries at each of 4 layers = up to 4<sup>4</sup> = 256 calls to the bottom service. Retry at <b>one</b> layer, and rely on the circuit breaker to shed load.</div>
+  </div>
+
+  <div class="card">
+    <h3>Querying data owned by other services</h3>
+    <table>
+      <tr><th>Approach</th><th>How</th><th>Trade-off</th></tr>
+      <tr><td class="key">API composition</td><td>Gateway or BFF calls N services and merges the results</td><td>Simple, but latency and availability depend on the slowest service</td></tr>
+      <tr><td class="key">CQRS read model</td><td>Subscribe to events and keep a local, denormalized copy</td><td>Fast and independent, but stale by seconds. Needs rebuild/replay</td></tr>
+      <tr><td class="key">Data in the event</td><td>Event carries the fields consumers need (event-carried state transfer)</td><td>Fewer callbacks; larger events and contract coupling</td></tr>
+    </table>
+    <p>Duplicating data is <b>expected</b> in microservices. Each piece of data still has exactly one <b>owner</b> that is the source of truth.</p>
+  </div>
+
+  <div class="card">
+    <h3>Running it &mdash; observability &amp; platform</h3>
+    <ul>
+      <li><b>Distributed tracing</b>: OpenTelemetry + W3C <code>traceparent</code>, passed over HTTP <i>and</i> in message headers. Without it, debugging is guesswork.</li>
+      <li><b>Health checks</b>: <i>liveness</i> (is the process alive? restart it) vs. <i>readiness</i> (can it take traffic? remove it from the load balancer). Don&rsquo;t check dependencies in liveness, or one database blip restarts every pod.</li>
+      <li><b>Service discovery</b> and config: Kubernetes DNS, Azure App Configuration / Key Vault.</li>
+      <li><b>Sidecar / service mesh</b> (Dapr, Istio, Linkerd): mTLS, retries and telemetry outside your code.</li>
+      <li><b>Contract tests</b> (Pact) so consumers find out about a breaking change before it reaches production.</li>
+      <li><b>.NET Aspire</b>: local orchestration, service defaults (OTel, health, resilience) and a dashboard.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Q: &ldquo;How would you break up our monolith?&rdquo;</h3>
+    <ol>
+      <li><b>Find the pain first</b>: deploy contention? one hot module? team ownership? The answer decides <i>what</i> to extract, or whether to extract anything.</li>
+      <li><b>Modularize in place</b>: enforce boundaries (separate projects, no cross-module DB joins, architecture tests).</li>
+      <li><b>Pick the first candidate</b>: low coupling, high value, clear owner. Often a leaf like Notifications or Search.</li>
+      <li><b>Strangle</b>: route traffic through a gateway, run old and new side by side, compare results, then switch over.</li>
+      <li><b>Split the data last</b>: sync it through events/CDC during the transition, then remove the shared tables.</li>
+      <li><b>Platform before the second service</b>: CI/CD per service, tracing, dashboards, alerts.</li>
+    </ol>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 11. TESTING ============================ -->
+<section class="s9">
+<h2>11 &middot; Testing &amp; Test Doubles <small>&mdash; test behavior, not implementation</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>What a good unit test is</h3>
+    <ul>
+      <li><b>F.I.R.S.T.</b>: Fast, Isolated, Repeatable, Self-validating, Timely.</li>
+      <li><b>Arrange / Act / Assert</b>, one behavior per test.</li>
+      <li>Name it as a spec: <code>PlaceOrder_WhenStockInsufficient_ReturnsOutOfStock</code>.</li>
+      <li>Asserts on <b>outcomes</b> (return value, state, published message), not on which private methods ran.</li>
+    </ul>
+    <p class="label">Test doubles</p>
+    <table>
+      <tr><th>Type</th><th>What it does</th></tr>
+      <tr><td class="key">Stub</td><td>Returns canned answers (&ldquo;repo returns this customer&rdquo;)</td></tr>
+      <tr><td class="key">Mock</td><td>Verifies an interaction happened (&ldquo;gateway was charged once&rdquo;)</td></tr>
+      <tr><td class="key">Fake</td><td>Working lightweight implementation (in-memory repository)</td></tr>
+      <tr><td class="key">Spy</td><td>Real-ish object that records calls</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Mock at boundaries &mdash; including time</h3>
+    <pre><code>public class OrderServiceTests
+{
+    private readonly Mock&lt;IPaymentGateway&gt; _gateway = new();
+    private readonly FakeTimeProvider _clock =
+        new(new DateTimeOffset(2025, 1, 1, 9, 0, 0, TimeSpan.Zero));
+
+    [Fact]
+    public async Task PlaceOrder_ChargesTotal_AndStampsCreationTime()
+    {
+        <span class="c">// Arrange</span>
+        _gateway.Setup(g =&gt; g.ChargeAsync(42, 200m, It.IsAny&lt;CancellationToken&gt;()))
+                .ReturnsAsync(PaymentResult.Success("tx-1"));
+        var sut = new OrderService(_gateway.Object, _clock);
+        var request = new PlaceOrderRequest(CustomerId: 42,
+            Items: [new(UnitPrice: 100m, Quantity: 2)]);
+
+        <span class="c">// Act</span>
+        var order = await sut.PlaceOrderAsync(request, CancellationToken.None);
+
+        <span class="c">// Assert: outcome first, interaction second</span>
+        Assert.Equal(200m, order.Total);
+        Assert.Equal(_clock.GetUtcNow(), order.CreatedAt);
+        _gateway.Verify(g =&gt; g.ChargeAsync(42, 200m, It.IsAny&lt;CancellationToken&gt;()),
+                        Times.Once);
+    }
+}</code></pre>
+    <p><code>TimeProvider</code> (.NET 8) + <code>FakeTimeProvider</code> replaces <code>DateTime.UtcNow</code> so time-based logic is deterministic.</p>
+  </div>
+
+  <div class="card">
+    <h3>Don&rsquo;t mock&hellip;</h3>
+    <ul>
+      <li>Value objects, DTOs, entities &mdash; just construct them.</li>
+      <li>Pure domain logic &mdash; call it for real.</li>
+      <li><code>DbContext</code> &mdash; mocking LINQ lies about SQL translation. Use a real database in integration tests.</li>
+      <li>Types you don&rsquo;t own, deeply &mdash; wrap them behind your own interface and mock that.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Beyond unit tests</h3>
+    <ul>
+      <li><b>Integration</b>: <code>WebApplicationFactory&lt;Program&gt;</code> runs the real pipeline in-memory; <b>Testcontainers</b> gives a real SQL Server/Postgres per test run.</li>
+      <li><b>Contract tests</b> between services so a provider change doesn&rsquo;t silently break consumers.</li>
+      <li><b>Performance guards</b>: assert query count per endpoint, or a load test in CI for critical paths.</li>
+    </ul>
+    <p>Pyramid: many fast unit tests, fewer integration tests, very few E2E.</p>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 12. LIVE CODING ============================ -->
+<section class="s11">
+<h2>12 &middot; Live Coding Post-Mortem: Dictionary Skill Filter <small>&mdash; a failed attempt, and what a passing answer looks like</small></h2>
+<div class="columns">
+
+  <div class="card">
+    <h3>The task</h3>
+    <p>Each employee has a set of skills, each with a level from 1 to 5. Given a set of <b>required skills with a minimum level</b>, return the employees who meet <b>every</b> requirement.</p>
+    <pre><code>var employees = new Dictionary&lt;string, Dictionary&lt;string, int&gt;&gt;
+{
+    ["Alice"] = new() { ["C#"] = 5, ["SQL"] = 4, ["Azure"] = 2 },
+    ["Bob"]   = new() { ["C#"] = 3, ["SQL"] = 5 },
+    ["Dan"]   = new() { ["SQL"] = 5 },
+};
+var required = new Dictionary&lt;string, int&gt; { ["C#"] = 4, ["SQL"] = 3 };
+
+<span class="c">// Expected: ["Alice"]
+//   Bob -&gt; C# 3 is below 4      Dan -&gt; has no C# at all</span></code></pre>
+    <p class="label">Verdict on the original attempt: Fail</p>
+    <p>The code did not compile and the comparison was inverted. An interviewer expects a Middle .NET engineer to get this right in about 15 minutes.</p>
+  </div>
+
+  <div class="card">
+    <h3>Ask before you type (about 60 seconds)</h3>
+    <ul>
+      <li>Must the employee meet <b>all</b> the requirements, or <b>any</b> of them? <span class="c">(All.)</span></li>
+      <li>Does &ldquo;minimum level&rdquo; mean <code>&gt;=</code> or <code>&gt;</code>? <span class="c">(&gt;=: a level equal to the minimum passes.)</span></li>
+      <li>If the employee doesn&rsquo;t have the skill at all, do they fail? <span class="c">(Yes. It is not an exception.)</span></li>
+      <li>Are skill names case-sensitive? Does output order matter?</li>
+      <li>If there are no requirements, does everyone qualify? <span class="c">(Yes: &ldquo;all&rdquo; over an empty set is true.)</span></li>
+    </ul>
+    <blockquote>&ldquo;I&rsquo;ll loop over the <i>required</i> skills for each employee and look each one up in that employee&rsquo;s dictionary, which is O(1) per lookup. Total cost is O(E &times; R). An employee qualifies only if every lookup succeeds and the level is at least the minimum.&rdquo;</blockquote>
+    <div class="tip"><b>Why it matters:</b> two of the four failures in this attempt (<i>any</i> instead of <i>all</i>, and the inverted comparison) are requirement mistakes, not syntax mistakes. Asking these questions first would have prevented them.</div>
+  </div>
+
+  <div class="card">
+    <h3><span class="x">&#10007;</span> The failed attempt (reconstructed)</h3>
+    <pre><code>public List&lt;string&gt; GetEmployees(
+    Dictionary&lt;string, Dictionary&lt;string, int&gt;&gt; employees,
+    Dictionary&lt;string, int&gt; required)
+{
+    var results = new Dictionary&lt;string, int&gt;();
+    string <span class="err">name0</span>;                                <span class="c">// (4) dead code</span>
+
+    foreach (var kvp in employees)
+    {
+        foreach (var skill in kvp.<span class="err">value</span>)            <span class="c">// (2) Value</span>
+        {
+            if (<span class="err">required[skill.Key] &gt; skill.Value</span>)   <span class="c">// (1) inverted + throws</span>
+            {
+                if (!results.<span class="err">containsKey</span>(kvp.Key))  <span class="c">// (2) ContainsKey</span>
+                    results.Add(kvp.Key, <span class="err">value</span>);   <span class="c">// (4) undefined</span>
+            }
+        }
+    }
+
+    var list = results.Where(r =&gt; r.Value &gt;= <span class="err">SkillLevel</span>
+                   &amp;&amp; <span class="err">skills</span>.Contains(r.Key)) <span class="err">select r.Key</span>; <span class="c">// (3)</span>
+    return list.ToList();
+}</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>What went wrong, error by error</h3>
+    <table>
+      <tr><th style="width:22%">Issue</th><th>Problem</th><th style="width:34%">Correct</th></tr>
+      <tr><td class="key">(1) Misread requirement</td><td>The outer loop goes over the <i>employee&rsquo;s</i> skills, so one passing skill is enough to add the employee. That is <b>any</b>, not <b>all</b>. A required skill the employee lacks is never checked.</td><td>Loop over <code>required</code> and look each skill up in the employee&rsquo;s dictionary.</td></tr>
+      <tr><td class="key">(1) Inverted comparison</td><td><code>required &gt; actual</code> is true when the employee is <b>below</b> the minimum, so the method selects the employees who don&rsquo;t qualify.</td><td><code>level &gt;= minLevel</code> to keep an employee, or <code>level &lt; minLevel</code> to reject one.</td></tr>
+      <tr><td class="key">(1) Indexer on a missing key</td><td><code>required[skill.Key]</code> throws <code>KeyNotFoundException</code> for any skill the employee has that isn&rsquo;t required, such as Alice&rsquo;s Azure.</td><td><code>TryGetValue</code></td></tr>
+      <tr><td class="key">(2) Casing</td><td>C# is case-sensitive, and .NET members use PascalCase. <code>kvp.value</code> and <code>containsKey</code> are Java habits and don&rsquo;t compile.</td><td><code>kvp.Value</code>, <code>ContainsKey</code></td></tr>
+      <tr><td class="key">(3) Broken LINQ</td><td>It mixes method syntax (<code>.Where(...)</code>) with a query-syntax fragment (<code>select r.Key</code>) that has no <code>from</code>.</td><td>Use one style: <code>.Where(...).Select(r =&gt; r.Key)</code></td></tr>
+      <tr><td class="key">(4) Undefined names / dead code</td><td><code>value</code>, <code>skills</code> and <code>SkillLevel</code> are never declared, and <code>name0</code> is declared but never used. A <code>Dictionary&lt;string,int&gt;</code> stores a meaningless number where a list of names is needed.</td><td>Declare only what you use. Pick the type the result actually needs: <code>List&lt;string&gt;</code>.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3><span class="ok">&#10003;</span> Correct solution: explicit loop</h3>
+    <pre><code>public static List&lt;string&gt; FindQualified(
+    IReadOnlyDictionary&lt;string, Dictionary&lt;string, int&gt;&gt; employees,
+    IReadOnlyDictionary&lt;string, int&gt; requiredSkills)
+{
+    ArgumentNullException.ThrowIfNull(employees);
+    ArgumentNullException.ThrowIfNull(requiredSkills);
+
+    var result = new List&lt;string&gt;();
+
+    foreach (var (name, skills) in employees)
+    {
+        var qualified = true;
+
+        foreach (var (skill, minLevel) in requiredSkills)
+        {
+            <span class="c">// Missing skill OR below minimum -&gt; reject, stop checking</span>
+            if (!skills.TryGetValue(skill, out var level) || level &lt; minLevel)
+            {
+                qualified = false;
+                break;
+            }
+        }
+
+        if (qualified) result.Add(name);
+    }
+
+    return result;
+}</code></pre>
+    <p>The loop exits at the first requirement that fails. Each check is a single <code>TryGetValue</code>, so no exceptions are used for control flow.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="ok">&#10003;</span> Correct solution: LINQ</h3>
+    <pre><code>public static List&lt;string&gt; FindQualified(
+    IReadOnlyDictionary&lt;string, Dictionary&lt;string, int&gt;&gt; employees,
+    IReadOnlyDictionary&lt;string, int&gt; requiredSkills) =&gt;
+    employees
+        .Where(e =&gt; requiredSkills.All(req =&gt;
+            e.Value.TryGetValue(req.Key, out var level)
+            &amp;&amp; level &gt;= req.Value))
+        .Select(e =&gt; e.Key)
+        .OrderBy(name =&gt; name)          <span class="c">// dictionary order isn't guaranteed</span>
+        .ToList();</code></pre>
+    <p>Read it aloud as the requirement: &ldquo;employees <b>where all</b> required skills are present <b>and</b> at or above the minimum.&rdquo; <code>All</code> on an empty collection returns <code>true</code>, so with no requirements every employee qualifies.</p>
+    <p class="label">LINQ basics this attempt was missing</p>
+    <ul>
+      <li><code>Where</code> filters, <code>Select</code> projects, <code>All</code>/<code>Any</code> test conditions, and <code>ToList</code> materializes the result.</li>
+      <li>Use method syntax <i>or</i> query syntax (<code>from e in employees where ... select e.Key</code>), never a mix of the two.</li>
+      <li>Iterating a dictionary gives you a <code>KeyValuePair</code> with <code>.Key</code> and <code>.Value</code>. You can deconstruct it: <code>foreach (var (k, v) in dict)</code>.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3><span class="ok">&#10003;</span> Alternative LINQ: join and count (query syntax)</h3>
+    <pre><code>public static List&lt;string&gt; FindQualified(
+    IReadOnlyDictionary&lt;string, Dictionary&lt;string, int&gt;&gt; employees,
+    IReadOnlyDictionary&lt;string, int&gt; requiredSkills) =&gt;
+    (from e in employees
+     let metCount = (from req in requiredSkills
+                     join s in e.Value on req.Key equals s.Key
+                     where s.Value &gt;= req.Value
+                     select req.Key).Count()
+     where metCount == requiredSkills.Count   <span class="c">// met every requirement</span>
+     orderby e.Key
+     select e.Key).ToList();</code></pre>
+    <p>For each employee, the <code>join</code> pairs every required skill with the employee&rsquo;s skill of the same name. A skill the employee lacks has no match, so it drops out. The <code>where</code> keeps only the pairs at or above the minimum. If the number of requirements met equals the number of requirements, the employee qualifies. This is the LINQ version of SQL&rsquo;s <code>GROUP BY ... HAVING COUNT(*) = @requiredCount</code>.</p>
+    <table>
+      <tr><th></th><th><code>All</code> + <code>TryGetValue</code></th><th><code>join</code> + <code>Count</code></th></tr>
+      <tr><td class="key">Stops early</td><td>Yes, at the first requirement that fails</td><td>No, checks every requirement</td></tr>
+      <tr><td class="key">Lookup cost</td><td>Uses the dictionary&rsquo;s hash lookup directly</td><td><code>join</code> builds a temporary lookup for each employee</td></tr>
+      <tr><td class="key">Relies on</td><td>Nothing extra</td><td>Unique keys on both sides, which dictionaries guarantee</td></tr>
+      <tr><td class="key">Best for</td><td>In-memory code (the default answer)</td><td>Showing set-based thinking; maps directly to SQL and EF Core</td></tr>
+    </table>
+    <div class="tip"><b>Key comparison:</b> <code>join</code> compares keys with the default comparer, which is case-sensitive, and ignores any <code>StringComparer</code> the dictionary was built with. If skill names can differ in case, use the <code>All</code> version.</div>
+  </div>
+
+  <div class="card">
+    <h3>Prove it: tests that would have caught every bug</h3>
+    <pre><code>[Fact]
+public void ReturnsOnlyEmployeesMeetingAllRequirements()
+{
+    var result = SkillFilter.FindQualified(Employees, Required);
+    Assert.Equal(["Alice"], result);
+}
+
+[Theory]
+[InlineData(4, true)]   <span class="c">// exactly at minimum passes   -&gt; catches inverted / &gt;</span>
+[InlineData(3, false)]  <span class="c">// below minimum fails</span>
+public void MinimumIsInclusive(int level, bool expected) { ... }
+
+[Fact] public void MissingSkill_Fails() { ... }        <span class="c">// catches "any" logic</span>
+[Fact] public void ExtraSkills_AreIgnored() { ... }    <span class="c">// catches KeyNotFound</span>
+[Fact] public void NoRequirements_EveryoneQualifies() { ... }</code></pre>
+    <div class="tip"><b>Without a compiler in the interview:</b> trace the code by hand with Bob (just below the minimum) and Dan (skill missing) before saying you&rsquo;re done. Both bugs show up on the first pass.</div>
+  </div>
+
+  <div class="card">
+    <h3>Follow-ups to expect</h3>
+    <ul>
+      <li><b>Case-insensitive skills?</b> Build the inner dictionaries with <code>StringComparer.OrdinalIgnoreCase</code> when the data is loaded. Don&rsquo;t call <code>ToLower()</code> on every lookup.</li>
+      <li><b>Return why someone failed?</b> Return a result record that lists the missing or insufficient skills instead of a plain <code>bool</code>.</li>
+      <li><b>One million employees, queried often?</b> Build an inverted index from skill to the employees who have it, then intersect the sets for the rarest required skill first. Or do the filtering in SQL: <code>GROUP BY EmployeeId HAVING COUNT(*) = @requiredCount</code>.</li>
+      <li><b>Why <code>IReadOnlyDictionary</code> in the signature?</b> It tells callers the method won&rsquo;t modify their data.</li>
+    </ul>
+    <blockquote>&ldquo;Before writing code I confirm all-versus-any and whether the minimum is inclusive. Then I check each required skill with <code>TryGetValue</code> and test the boundary case, a level exactly at the minimum.&rdquo;</blockquote>
+  </div>
+
+</div>
+</section>
+
+<!-- ============================ 13. RAPID ============================ -->
+<section class="s10">
+<h2>13 &middot; Rapid-Fire Answers</h2>
+<div class="columns">
+  <div class="card">
+    <table>
+      <tr><th style="width:32%">Topic</th><th>One-liner</th></tr>
+      <tr><td class="key">ACID</td><td>All-or-nothing, valid state, isolated from concurrent txns, survives crashes</td></tr>
+      <tr><td class="key">Isolation levels</td><td>Read Uncommitted &rarr; Read Committed &rarr; Repeatable Read &rarr; Serializable; Snapshot via row versioning</td></tr>
+      <tr><td class="key">Sargable</td><td>Predicate the engine can answer with an index seek</td></tr>
+      <tr><td class="key">Covering index</td><td>Index contains every column the query needs &mdash; no lookups</td></tr>
+      <tr><td class="key">Parameter sniffing</td><td>Cached plan built for one value, bad for others</td></tr>
+      <tr><td class="key">Async</td><td>Free the thread while waiting on I/O</td></tr>
+      <tr><td class="key">Parallelism</td><td>Use more cores for CPU-bound work</td></tr>
+      <tr><td class="key">Thread-pool starvation</td><td>Blocked threads &rarr; queued work &rarr; latency up, CPU low</td></tr>
+      <tr><td class="key">Deadlock</td><td>Circular wait; consistent lock order + short transactions</td></tr>
+      <tr><td class="key">N+1</td><td>One query per row of a previous query; fix with projection/Include</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <table>
+      <tr><th style="width:32%">Topic</th><th>One-liner</th></tr>
+      <tr><td class="key">Middleware</td><td>Ordered pipeline for cross-cutting HTTP concerns</td></tr>
+      <tr><td class="key">API versioning</td><td>Version only on breaking changes; deprecate with headers, retire on usage data</td></tr>
+      <tr><td class="key"><code>AsNoTracking</code></td><td>Skip change tracking for read-only entity queries</td></tr>
+      <tr><td class="key">Idempotency</td><td>Repeating a request has the same effect as doing it once</td></tr>
+      <tr><td class="key">Outbox</td><td>Persist event in the same transaction, publish later</td></tr>
+      <tr><td class="key">Saga</td><td>Local transactions + compensations across services</td></tr>
+      <tr><td class="key">Circuit breaker</td><td>Stop calling a failing dependency; fail fast, retry later</td></tr>
+      <tr><td class="key">Database per service</td><td>Each service owns its data; others go through its API or events</td></tr>
+      <tr><td class="key">Strangler fig</td><td>Replace a monolith one route at a time behind a gateway</td></tr>
+      <tr><td class="key">Bulkhead</td><td>Separate resource pools so one failure can&rsquo;t sink everything</td></tr>
+      <tr><td class="key">Distributed monolith</td><td>Services that must deploy together: all the costs, none of the benefits</td></tr>
+      <tr><td class="key">Observer</td><td>Subject notifies subscribers it doesn&rsquo;t know</td></tr>
+      <tr><td class="key">CQRS</td><td>Different models for changing vs. reading data</td></tr>
+      <tr><td class="key">Agentic AI</td><td>LLM in a plan&ndash;act&ndash;observe loop with tools</td></tr>
+      <tr><td class="key">SDD</td><td>Spec is the source of truth: specify &rarr; plan &rarr; tasks &rarr; implement &rarr; converge</td></tr>
+      <tr><td class="key">Mock vs. stub</td><td>Mock verifies interactions; stub just supplies data</td></tr>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ============================ CLOSING ============================ -->
+<div class="hero">
+  <b>Signals that sound senior &mdash; and ones that don&rsquo;t</b>
+  <table style="margin-top:5px">
+    <tr><th class="good" style="width:50%">Say</th><th class="bad">Avoid</th></tr>
+    <tr><td>&ldquo;First I&rsquo;d check the p99 and a trace of a slow request.&rdquo;</td><td>&ldquo;I&rsquo;d add an index / cache / more servers.&rdquo; (solution before evidence)</td></tr>
+    <tr><td>&ldquo;It depends on the read/write ratio &mdash; here&rsquo;s how I&rsquo;d decide.&rdquo;</td><td>&ldquo;It depends.&rdquo; (and stopping there)</td></tr>
+    <tr><td>&ldquo;The trade-off is eventual consistency, so consumers must be idempotent.&rdquo;</td><td>Naming patterns without their costs</td></tr>
+    <tr><td>&ldquo;We rolled back first, then root-caused it on a copy of prod data.&rdquo;</td><td>Debugging in production while users are down</td></tr>
+    <tr><td>&ldquo;I added an alert and a regression test so it can&rsquo;t silently return.&rdquo;</td><td>Ending the story at &ldquo;and then it was fixed&rdquo;</td></tr>
+  </table>
+</div>
+
+</body>
+</html>

@@ -12,7 +12,7 @@ Explore the folders below for specific cheat sheets and documentation:
 | **[AWS](./aws)** | Amazon Web Services | Cloud architecture, QuickSight, serverless concepts |
 | **[Azure](./azure)** | Microsoft Cloud | App Services, Application Insights telemetry, Azure Pipelines |
 | **[Angular](./angular)** | Frontend Framework | RxJS operators, Signal-based reactive state, Dependency Injection |
-| **[AI](./ai)** | Artificial Intelligence | Agentic workflows, Model Context Protocol, Claude architecture |
+| **[AI](./ai)** | Artificial Intelligence | Agentic workflows, Model Context Protocol, Claude architecture, Microsoft Agent Framework (Python) |
 | **[Docker](./docker)** | Containerization & DevOps | Multi-stage builds, Kubernetes deployment, CI/CD automation |
 
 ---

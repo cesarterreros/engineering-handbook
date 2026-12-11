@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI-Native Software Delivery (.NET + CodeMie SDLC Factory) — Interview Cheat Sheet</title>
+  <style>
+    :root { --fg:#111; --muted:#555; --accent:#0b5fff; --bg:#fff; --codebg:#f6f8fa; --border:#ddd; --warn:#b45309; --ok:#047857; }
+    body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--fg); background:var(--bg); margin:0; font-size:15px; }
+    header { padding:24px 34px; border-bottom:1px solid var(--border); }
+    h1 { margin:0 0 8px 0; font-size:26px; color:blue; }
+    .subtitle { color:var(--muted); margin:0; line-height:1.4; }
+    main { padding:18px 34px 60px; max-width: 1150px; }
+    h2 { margin-top:26px; padding-top:8px; border-top:1px solid var(--border); color:blue; font-size:21px; }
+    h3 { margin-top:16px; color:blue; font-size:17px; }
+    h4 { margin-top:10px; margin-bottom:6px; color:blue; }
+    p, li { line-height:1.45; }
+    ul, ol { padding-left:22px; margin:6px 0; }
+    code, pre { font-family: "Cascadia Code","Cascadia Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace; }
+    p code, li code, td code, h1 code, h2 code, h3 code, h4 code, summary code {
+      background:var(--codebg); color:#0b216f; padding:1px 5px; border-radius:4px; font-size:0.9em;
+    }
+    pre {
+      background:#1e1e1e; color:#d4d4d4; padding:12px 14px; overflow:auto; border-radius:8px;
+      border:1px solid #333; font-size:13px; line-height:1.45; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    pre code { background:transparent; color:inherit; padding:0; border:0; font-size:inherit; }
+    pre.diagram { background:#fbfcff; color:#0b216f; border:1px solid var(--border); box-shadow:none; }
+    .callout { border-left: 4px solid var(--accent); background:#f3f7ff; padding:8px 12px; border-radius:8px; margin:10px 0; }
+    .warn { border-left: 4px solid var(--warn); background:#fff7ed; padding:8px 12px; border-radius:8px; margin:10px 0; }
+    .tip { border-left: 4px solid var(--ok); background:#ecfdf5; padding:8px 12px; border-radius:8px; margin:10px 0; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    .grid3 { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px; }
+    .box { border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    .box h4 { margin-top:0; }
+    .bad h4 { color:#b91c1c; }
+    .good h4 { color:var(--ok); }
+    .muted { color:var(--muted); }
+    table { border-collapse:collapse; width:100%; margin:8px 0; font-size:13.5px; }
+    th, td { border:1px solid var(--border); padding:5px 8px; text-align:left; vertical-align:top; }
+    th { background:#eef3ff; }
+    .toc a { color:var(--accent); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .toc ol { columns:3; margin:0; }
+    .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; background:#eef3ff; color:#0b216f; margin-left:4px; vertical-align:middle; }
+    .tag.ask { background:#fff7ed; color:#9a3412; }
+    @media (max-width: 900px) { .grid, .grid3 { grid-template-columns:1fr; } .toc ol { columns:1; } }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      a { color: inherit; text-decoration: none; }
+      pre { white-space: pre-wrap; word-break: break-word; page-break-inside: avoid;
+            box-shadow: none !important; overflow: visible !important; }
+      .grid, .grid3 { grid-template-columns: 1fr; }
+      table, .box { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>AI-Native Software Delivery (.NET + CodeMie SDLC Factory) — Interview Cheat Sheet</h1>
+  <p class="subtitle">
+    Condensed from the <a href="ai_native_delivery_interview_study_guide.html">full study guide</a>. Current as of <b>December 2026</b>.
+    For a <b>Key Software Developer</b> role: .NET / ASP.NET Core on Azure, React/Angular, and an AI Factory where
+    <b>AI-generated code is the starting point</b>. The <b>CodeMie SDLC Factory</b> section (§5) is based on the bundle's own
+    component description, which this sheet treats as the source of truth.
+  </p>
+</header>
+
+<main>
+  <section class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#pitch">Pitch &amp; one-liners</a></li>
+      <li><a href="#vocab">Vocabulary</a></li>
+      <li><a href="#model">Mental model</a></li>
+      <li><a href="#flow">Delivery flow</a></li>
+      <li><a href="#factory">CodeMie SDLC Factory</a></li>
+      <li><a href="#patterns">Orchestration patterns</a></li>
+      <li><a href="#where">Where does a rule live?</a></li>
+      <li><a href="#guardrails">Pre-LLM guardrails</a></li>
+      <li><a href="#harness">Harness &amp; context</a></li>
+      <li><a href="#evals">Evaluation</a></li>
+      <li><a href="#review">Reviewing generated code</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#azure">Azure, legacy, CI/CD</a></li>
+      <li><a href="#qa">Rapid-fire Q&amp;A</a></li>
+      <li><a href="#ask">Questions to ask</a></li>
+    </ol>
+  </section>
+
+  <!-- =============================================================== -->
+  <h2 id="pitch">1. Pitch &amp; one-liners</h2>
+  <div class="callout">
+    <b>30-second pitch:</b> "I treat the LLM as a fast but unreliable junior inside a deterministic system. I own the <b>harness</b>:
+    the context it sees, the tools it may use, and the gates it must pass. <b>Deterministic guardrails</b> run before every model
+    call, <b>hooks</b> enforce rules on every tool call, and build, tests, analyzers and schemas check the output. Generated code is my
+    <b>first draft, not my answer</b>. I use the simplest pattern that works: one call, then a workflow, then an agent, then multi-agent."
+  </div>
+  <div class="tip">
+    • "A <b>skill</b> is something the agent <i>may</i> do. A <b>hook</b> is something that <i>always</i> happens. A rule that must never break goes in a hook or CI, not a prompt."<br/>
+    • "<b>Workflow vs agent</b> is about who owns the control flow. In a workflow, my code decides the next step. In an agent, the model decides."<br/>
+    • "Agent self-reports are <b>claims, not evidence</b>. CI re-runs everything."<br/>
+    • "Every repeated review comment becomes a rule, skill, hook, analyzer or eval case. That's how the factory gets better."
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="vocab">2. Vocabulary</h2>
+  <table>
+    <tr><th>Term</th><th>One-breath definition</th><th>Who decides next step</th></tr>
+    <tr><td><b>Tool</b></td><td>A typed function the model asks to call. The runtime executes it.</td><td>Model asks, runtime runs</td></tr>
+    <tr><td><b>Workflow</b></td><td>LLM calls and tools in <b>predefined code paths</b> (a graph you designed)</td><td><b>Your code</b></td></tr>
+    <tr><td><b>Agent</b></td><td>An LLM in a <b>loop</b>, choosing tools from feedback until a goal or stop condition</td><td><b>The model</b></td></tr>
+    <tr><td><b>Orchestration</b></td><td>Coordinating several agents or steps: sequential, parallel, handoff, orchestrator-workers</td><td>Orchestrator</td></tr>
+    <tr><td><b>Sub-agent</b></td><td>An agent with its <b>own context window</b>. It returns a digest, not raw data.</td><td>Parent agent</td></tr>
+    <tr><td><b>Skill</b></td><td>A <code>SKILL.md</code> plus scripts and resources, <b>loaded on relevance</b> (progressive disclosure)</td><td>Model loads it</td></tr>
+    <tr><td><b>Hook</b></td><td><b>Deterministic code</b> run at lifecycle events. It can block, modify or add context.</td><td><b>Runtime, always</b></td></tr>
+    <tr><td><b>Guardrail</b></td><td>A check on input or output: deterministic (code, schema, policy) or probabilistic (classifier, judge)</td><td>Runtime</td></tr>
+    <tr><td><b>Harness</b></td><td>Everything except the weights: context, tools, permissions, hooks, loop control, evals, review gates</td><td>You</td></tr>
+    <tr><td><b>MCP</b></td><td>Open protocol that exposes tools, resources and prompts to any agent host</td><td>—</td></tr>
+    <tr><td><b>Context engineering</b></td><td>Curating the <b>smallest high-signal token set</b> the model sees at each step</td><td>You</td></tr>
+  </table>
+
+  <!-- =============================================================== -->
+  <h2 id="model">3. Mental model: deterministic shell, probabilistic core</h2>
+<pre class="diagram"><code>Ticket/spec ─► PRE-LLM GUARDRAILS ─► HARNESS [context · tools · control · MODEL LOOP ◄─ hooks on every tool call]
+            (authz, validate, redact,                                │
+             policy, budget)                                         ▼
+                              POST-LLM GATES (schema, build, tests, analyzers, SAST, scans)
+                                                                     ▼
+                              EVALS + HUMAN REVIEW &amp; ACCEPTANCE ─► merge ─► CI/CD ─► Azure</code></pre>
+  <p><b>Core principle:</b> the model is the <b>only non-deterministic component</b>. Check with code whatever code can check.
+  Deterministic checks are <b>cheap, fast, testable, auditable and can't be prompt-injected</b>.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="flow">4. AI-native delivery flow</h2>
+  <ol>
+    <li><b>Refine the spec:</b> acceptance criteria, examples, edge cases, non-functionals. A human signs it off.</li>
+    <li><b>Plan before code</b> (read-only or plan mode). You approve the plan. This is the cheapest place to catch a wrong design.</li>
+    <li><b>Tests first.</b> On legacy code, write characterization tests. Tests are read-only to the coding agent.</li>
+    <li><b>Small vertical slices:</b> one endpoint, handler or component per iteration.</li>
+    <li><b>Self-verify loop:</b> build, test, lint, fix. A Stop hook refuses "done" until tests are green.</li>
+    <li><b>Critical human review</b> (§11). Verify unfamiliar APIs and packages.</li>
+    <li><b>Gates and merge:</b> CI plus SAST, secret and dependency scans, plus human approval. Label the PR as AI-assisted.</li>
+    <li><b>Feed back into the harness.</b> Recurring defects become rules, skills, hooks, analyzers or evals.</li>
+  </ol>
+  <div class="grid">
+    <div class="box bad"><h4>Anti-patterns</h4>
+      <ul><li>One giant prompt ("build the claims module")</li><li>Merging code you didn't run or don't understand</li>
+      <li>The agent edits tests until they pass</li><li>Dumping the whole repo into context</li>
+      <li>Hand-fixing the same agent mistake instead of the harness</li><li>Measuring lines generated</li></ul></div>
+    <div class="box good"><h4>Metrics that matter</h4>
+      <ul><li>Acceptance rate and rework/churn (2–4 weeks)</li><li>Defect escape rate of AI-assisted vs manual PRs</li>
+      <li>Lead time and the other DORA metrics</li><li>Cost per merged PR, agent turns per task</li>
+      <li>Review time per PR (if it explodes, the slices are too big)</li></ul></div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="factory">5. CodeMie SDLC Factory (source of truth: bundle description)</h2>
+  <div class="callout">
+    <b>What it is:</b> a bundle that takes a requirement (free-form text, ticket, work item or greenfield idea) and routes it through
+    <b>specification → planning → TDD implementation → code review → QA gates → functional verification → branch-ready handoff</b>,
+    across three workflows: <b>autonomous, standard and light</b>. <b>Deterministic scripts, hooks and stage guards run before model calls</b>
+    and enforce <b>named contracts between stages</b>. It assumes coding-agent workflows, with optional ticket adapters and HTML guides
+    for product, SDLC and QA.
+  </div>
+
+  <h3>5.1 The three flows</h3>
+  <table>
+    <tr><th>Flow (skill)</th><th>Use when</th><th>Human role</th><th>Shape</th></tr>
+    <tr><td><b><code>sdlc-standard</code></b> (default)</td><td>Any normal task: "implement this ticket", "build this feature properly"</td><td><b>The user decides every gate</b></td><td><b>Eleven mandatory stages</b>, from technical research to handoff on the current feature branch</td></tr>
+    <tr><td><b><code>sdlc-autonomous</code></b></td><td>"Factory mode" / "dark factory": a ticket handed over for unattended implementation</td><td><b>None in the loop</b></td><td>Same eleven stages and agents. <b>Stand-in agents</b> resolve judgment gates, a <b>deterministic route</b> picks which optional stages run, and the run stops only when its <b>escalation rule</b> fires.</td></tr>
+    <tr><td><b><code>sdlc-light</code></b></td><td>Small, clear tasks</td><td>Up to <b>3 clarifying questions</b>, asked one at a time, only if needed</td><td>Research → clarity check → plan → implement → review, in subagents. <b>No brainstorming, no spec, no upfront complexity assessment, no implementation-mode gate.</b></td></tr>
+  </table>
+
+  <h3>5.2 Stage flow (order as described; confirm the official 11 stage names <span class="tag ask">ask</span>)</h3>
+<pre class="diagram"><code>Stage 0  preflight-runner ── repo state · superpowers present? · doctor cache · codegraph available?
+   │
+   ▼  tech-analysis-orchestrator (skill) ─► tech-analyst-codegraph ──CODEGRAPH_UNAVAILABLE──► tech-analyst-filesystem
+   │                                         └─► writes technical-analysis.md (the "facts layer")
+   ▼  complexity-scoring ─► complexity-assessor   (only if heuristic routing is unsure)
+   │        score 6–14 ─► writing-plans directly        score 15–36 ─► brainstorming first
+   ▼  spec-writer (wraps superpowers:brainstorming) ─► spec.md      [skipped in sdlc-light]
+   ▼  plan-writer (wraps superpowers:writing-plans) ─► plan.md
+   │        autonomous: tech-lead-stand-in reviews the plan at plan.approved
+   ▼  implementation-inline  OR  implementation-subagent  (TDD: RED → GREEN, commit per task)
+   ▼  architecture-review-orchestrator ─► arch lenses ─► arch-review-synthesis
+   ▼  code-review-orchestrator ─► review lenses ─► review-triage ─► verdict
+   ▼  qa-gates (qa-gates-runner) ─► feature-verification (feature-verification-runner)
+   ▼  knowledge capture ─► mr-creator ─► branch-ready / MR ─► babysit-mr</code></pre>
+
+  <h3>5.3 Design rules that repeat across every agent (the interview gold)</h3>
+  <div class="grid">
+    <div class="box"><h4>Context isolation</h4>
+      <ul>
+        <li>Each runner keeps the noisy work out of the orchestrator: diffs, screenshots, DOM dumps, logs, gate output, TDD churn, rubric research.</li>
+        <li>Agents write artifacts to <code>&lt;run_dir&gt;</code> (<code>*.local.md</code>, <code>*.local.json</code>) and <b>reply with a path or a short digest</b>.</li>
+        <li><code>tech-analysis-orchestrator</code> is a <b>skill</b>, not an agent. Load it, don't dispatch it.</li>
+      </ul></div>
+    <div class="box"><h4>No hidden prompting</h4>
+      <ul>
+        <li>Sub-agents <b>cannot prompt the user</b>. They return <code>needs_input</code> (plus <code>open_questions</code>) and the caller asks.</li>
+        <li>In autonomous runs, <code>product-owner-stand-in</code> answers every <code>needs_input</code> from the original task and project context, and never asks anyone.</li>
+      </ul></div>
+    <div class="box"><h4>Separation of judgment</h4>
+      <ul>
+        <li>Review lenses are <b>read-only</b>. They rank findings but set <b>no severity, no weight, no verdict</b>.</li>
+        <li>Exactly one agent weighs: <code>arch-review-synthesis</code> (architecture) and <code>review-triage</code> (code).</li>
+        <li><code>tech-lead-stand-in</code> checks the plan against the spec and the technical analysis. Code review never opens the plan.</li>
+      </ul></div>
+    <div class="box"><h4>Deterministic &amp; resumable</h4>
+      <ul>
+        <li>Scripts, hooks and <b>stage guards</b> run before model calls and enforce named stage contracts.</li>
+        <li>Implementation is resumable. Each finished task is recorded in <code>&lt;task_dir&gt;/implementation.local.jsonl</code>.</li>
+        <li><b>Adapter-driven:</b> no SCM or ticket platform is hardcoded. Adapters live in <code>.ai-run/guides/project.md</code>.</li>
+      </ul></div>
+  </div>
+
+  <h3>5.4 Implementation modes</h3>
+  <table>
+    <tr><th>Agent</th><th>How it works</th></tr>
+    <tr><td><code>implementation-inline</code></td><td>A <b>single implementer</b> reads <code>plan.md</code> and works the tasks in order with <code>superpowers:test-driven-development</code>: failing test first (RED visible), minimum code to pass (GREEN visible), commit per task. <b>Never dispatches subagents.</b></td></tr>
+    <tr><td><code>implementation-subagent</code></td><td><b>One dedicated implementer per task.</b> It wraps <code>superpowers:subagent-driven-development</code> and overrides four defaults: no worktree, no finishing menu, no review subagents, no idle-wait protocol.</td></tr>
+  </table>
+
+  <h3>5.5 Review rosters</h3>
+  <div class="grid">
+    <div class="box"><h4>Architecture review (profile: story | spec | full)</h4>
+      <ul>
+        <li>Makes sure a facts layer exists, then fans out the lenses <b>in one message</b>.</li>
+        <li><b>arch-lens-intent:</b> does it solve the problem? Does it reuse existing product concepts? Do its documents agree? Are decisions and non-goals sound?</li>
+        <li><b>arch-lens-design:</b> module cut (responsibilities, dependency direction, one rule in one place), <b>DCAR</b> on decisions, <b>ALMA</b> change scenarios (Rewrite / Strains / Fits), root causes in the existing architecture.</li>
+        <li><b>arch-lens-runtime:</b> <b>ATAM</b> quality scenarios (load, concurrency, latency, failure, growth) and <b>STRIDE</b> per trust boundary.</li>
+        <li><b>arch-review-synthesis:</b> joins findings by cause, finds up to 2 common roots, compares their plans, and <b>sets every weight</b>. Writes <code>arch-review.local.json</code> and <code>arch-review-brief.local.md</code>.</li>
+      </ul></div>
+    <div class="box"><h4>Code review (scaled to complexity and risk)</h4>
+      <ul>
+        <li><b>acceptance:</b> checks the frozen diff against every acceptance criterion in the spec and writes a criterion-status list.</li>
+        <li><b>blind:</b> an adversarial skeptic with <b>no project knowledge</b>. It reads only the diff and hunts for what's missing as hard as for what's wrong.</li>
+        <li><b>edge-case:</b> every branch and boundary, plus the callers and callees of changed functions. In compact mode it also does the acceptance audit.</li>
+        <li><b>verification-gap:</b> would the tests fail if this behavior broke where it's used?</li>
+        <li><b>standards:</b> checks the repo's own documented rules (git-workflow, code-quality, security-practices) from git itself. It <b>never opens the diff</b>.</li>
+        <li><b>review-triage:</b> normalize → dedupe → verify reachability → classify → assign severity → verdict. On check rounds it is the <b>single targeted verifier</b>.</li>
+      </ul></div>
+  </div>
+
+  <h3>5.6 QA, verification and handoff</h3>
+  <table>
+    <tr><th>Component</th><th>What it does</th></tr>
+    <tr><td><code>qa-gates</code> / <code>qa-gates-runner</code></td><td>Runs the host project's gates in sequence: lint, build, unit/affected tests, configured UI tests, commit-hook and CI checks. Runner detection is vendor-neutral, and gates that skip themselves are reported as <b>SKIPPED</b>. Writes <code>gate-run.json</code> and <code>gate-plan.local.json</code>.</td></tr>
+    <tr><td><code>feature-verification</code></td><td>Runs after qa-gates. Writes <b>up to 15 scenarios</b> from the spec, plan, ticket and code review, starts the app locally, and runs them on the surface the change touches (Playwright for browser/HTTP, curl, the CLI, the local DB). Each scenario is recorded as passed, failed or not-run-with-reason in <code>verification-results.json</code>. Docs-only changes are skipped with a receipt.</td></tr>
+    <tr><td><code>qa-case-generator</code> / <code>qa-e2e-generator</code></td><td>Turn a ticket ID into test cases, or into executable E2E automation built by isolated subagents. Need QA docs in <code>.ai-run/guides/testing/</code>.</td></tr>
+    <tr><td><code>qa-complexity-scoring</code></td><td>Sizes manual QA effort on six dimensions (run volume, system footprint, data/env setup, expected-result clarity, tooling access, execution risk/timing). Uses <b>P80 aggregation</b>, a red-flag catalog and an <b>UNSCORABLE</b> guard.</td></tr>
+    <tr><td><code>mr-creator</code></td><td>Commits with ticket references, pushes, opens the MR/PR. Conventions come from <code>.ai-run/guides/standards/git-workflow.md</code>.</td></tr>
+    <tr><td><code>babysit-mr</code></td><td>Watches an open MR/PR and handles CI failures, reviewer comments and merge conflicts on its own.</td></tr>
+  </table>
+
+  <h3>5.7 Product, knowledge and calibration loops</h3>
+  <div class="grid3">
+    <div class="box"><h4>Product</h4>
+      <ul>
+        <li><code>product-owner</code>: stories, acceptance criteria, FRDs, breaking work into stories.</li>
+        <li><code>mockup-builder</code>: a clickable, self-contained HTML mockup in the project's own styles. Modes: new, update, options (variants side by side).</li>
+      </ul></div>
+    <div class="box"><h4>Knowledge</h4>
+      <ul>
+        <li><code>knowledge-auditor</code>: audits docs and agent setup (AGENTS.md, CLAUDE.md, skills…).</li>
+        <li><code>knowledge-foundation</code>: proposes a plan for approval, <code>guide-generator</code> writes the guides (one dispatch per scope), and wires them into the AI entrypoint file.</li>
+        <li><code>knowledge-harvester</code>: reconciles <code>.ai-run/guides/</code> with the default branch. It fixes stale claims, covers uncovered patterns, adds review lessons and reshapes old guides. <b>Opens an MR and never commits to the default branch</b>, so it's safe on a CI schedule. <code>knowledge-keeper</code> is a deprecated alias.</li>
+        <li><code>qa-foundation</code>: writes <code>qa-strategy.md</code> and <code>qa-health.md</code>.</li>
+      </ul></div>
+    <div class="box"><h4>Calibration &amp; ops</h4>
+      <ul>
+        <li><code>complexity-assessor</code> runs in two modes: <code>initial</code> and <code>actual</code> (after implementation).</li>
+        <li><code>complexity-calibrate</code>: a human approves actual scores, which become examples. A ledger stops runs from being proposed twice.</li>
+        <li><code>sdlc-doctor</code> (checks superpowers, node, git and writes <code>doctor.json</code>), <code>sdlc-status</code> (inspect or close runs, stage-guard nudges), <code>ask-factory</code> (how to start).</li>
+        <li><code>memory</code>: per-role memory under <code>.agents/memory/&lt;role&gt;/</code>.</li>
+      </ul></div>
+  </div>
+
+  <div class="tip">
+    <b>How to talk about it:</b> "The SDLC Factory is the harness pattern made concrete. <b>Context</b> is the technical analysis plus
+    <code>.ai-run/guides</code>, kept fresh by the harvester. <b>Control</b> is stage guards, named contracts and a human or stand-in at each gate.
+    <b>Evaluation</b> is qa-gates plus feature verification with evidence files. <b>Review and acceptance</b> is read-only lenses with a single
+    weigher. The <b>feedback loop</b> is knowledge harvesting and complexity calibration. My job is to pick the right flow, keep the guides
+    honest, and treat a stand-in's verdict as a claim I can audit."
+  </div>
+  <div class="warn">
+    <b>Don't bluff:</b> the description names the stage count (eleven) and the escalation rule, but doesn't list the exact stage names
+    or what triggers escalation. Ask how they're configured in their setup (see <a href="#ask">§15</a>).
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="patterns">6. Orchestration patterns (ladder: call → workflow → agent → multi-agent)</h2>
+  <table>
+    <tr><th>Pattern</th><th>Use when</th><th>Delivery example</th></tr>
+    <tr><td><b>Prompt chaining</b></td><td>Fixed steps with checks between them</td><td>Spec → plan (schema gate) → code → tests</td></tr>
+    <tr><td><b>Routing</b></td><td>Inputs fall into distinct types</td><td>Light vs standard flow by complexity score</td></tr>
+    <tr><td><b>Parallelization</b></td><td>Independent subtasks, or you want votes</td><td>Review lenses fanned out in one message</td></tr>
+    <tr><td><b>Orchestrator–workers</b></td><td>Subtasks unknown ahead of time</td><td>Multi-file change across API, domain and UI</td></tr>
+    <tr><td><b>Evaluator–optimizer</b></td><td>Clear criteria; iterating helps</td><td>Generate → tests and reviewer → fix, max N rounds</td></tr>
+    <tr><td><b>Autonomous agent</b></td><td>Open-ended path, recoverable errors</td><td>"Make this failing build green"</td></tr>
+  </table>
+  <p><b>Workflow checklist:</b> checkpoints and idempotent steps · typed contracts validated in code · stop conditions (max turns, budget, timeout) ·
+  retries only for transient errors · human-in-the-loop on irreversible steps · OpenTelemetry tracing of prompts, tools, tokens and cost.</p>
+  <p><b>Sub-agents:</b> use them to isolate context (exploration, logs), for parallel independent work, and for role separation (a reviewer that didn't write the code).
+  Don't use them for tightly coupled edits to the same files.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="where">7. Where does a rule live?</h2>
+  <table>
+    <tr><th>Mechanism</th><th>Loaded</th><th>Enforced?</th><th>Put here</th></tr>
+    <tr><td><b>AGENTS.md / CLAUDE.md</b></td><td>Always</td><td>No</td><td>Short universal facts: build commands, architecture, "done means"</td></tr>
+    <tr><td><b>Skill</b></td><td>On relevance</td><td>No (can ship scripts)</td><td>Task how-tos: migrations, new endpoint. The <code>description</code> decides when it fires.</td></tr>
+    <tr><td><b>Hook</b></td><td>Every matching event</td><td><b>Yes</b></td><td>Never-break rules, auto-format, audit</td></tr>
+    <tr><td><b>MCP server</b></td><td>Tool definitions</td><td>Its own authz</td><td>System access: Jira, ADO, DBs, internal APIs</td></tr>
+    <tr><td><b>Analyzer / CI gate</b></td><td>Build / PR</td><td><b>Yes, tamper-resistant</b></td><td>The real guarantee (e.g. BannedApiAnalyzers for <code>DateTime.Now</code>)</td></tr>
+  </table>
+  <div class="grid">
+    <div class="box"><h4>Hook events</h4>
+      <ul>
+        <li><code>SessionStart</code>: inject branch, ticket, recent failures</li>
+        <li><code>UserPromptSubmit</code>: <b>pre-LLM guardrail</b>, blocks secrets or PII</li>
+        <li><code>PreToolUse</code>: block <code>rm -rf</code>, force-push, protected paths, test edits</li>
+        <li><code>PostToolUse</code>: format, affected tests, audit log</li>
+        <li><code>Stop</code>: <b>acceptance gate</b>, refuses to stop until tests are green</li>
+      </ul></div>
+    <div class="box"><h4>Hook contract &amp; caveats</h4>
+      <ul>
+        <li>Exit <code>0</code> = OK · exit <code>2</code> = <b>block</b> (stderr goes back to the model) · anything else = warning.</li>
+        <li>Hooks run with <b>your</b> privileges, so review third-party hooks like code.</li>
+        <li>Keep them fast. Choose fail-open or fail-closed on purpose.</li>
+        <li>Hooks are a <b>local</b> safety net. CI and branch protection are the real gate.</li>
+      </ul></div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="guardrails">8. Deterministic guardrails before LLM calls</h2>
+  <table>
+    <tr><th>#</th><th>Guardrail</th><th>Insurance example</th></tr>
+    <tr><td>1</td><td><b>AuthN/AuthZ and tenancy</b> decide what data may enter the prompt</td><td>Only claims in the adjuster's region</td></tr>
+    <tr><td>2</td><td><b>Input validation</b>: type, length, allowlists</td><td>Note ≤ 8k chars; LOB ∈ {auto, home, life}</td></tr>
+    <tr><td>3</td><td><b>Normalization</b>: NFKC, strip zero-width and control chars, hidden HTML</td><td>Defeats invisible instructions in uploads</td></tr>
+    <tr><td>4</td><td><b>PII/secret redaction</b>: regex plus checksums, tokenize then re-hydrate</td><td>SSN → <code>&lt;PII_1&gt;</code></td></tr>
+    <tr><td>5</td><td><b>Policy</b>: data class × model × region × allowed tools</td><td>Health data only to an EU deployment</td></tr>
+    <tr><td>6</td><td><b>Injection screening</b>: heuristics plus a classifier with a deterministic threshold</td><td>Quarantine a PDF that says "ignore previous…"</td></tr>
+    <tr><td>7</td><td><b>Budget and rate limits</b>: tokens, quotas, max turns</td><td>Stop a runaway agent at $5 per task</td></tr>
+    <tr><td>8</td><td><b>Safe prompt construction</b>: untrusted text only in the delimited data slot</td><td><code>&lt;claim_note&gt;…&lt;/claim_note&gt;</code></td></tr>
+    <tr><td>9</td><td><b>Schema</b>: request structured output, then <b>validate in code anyway</b></td><td>Severity ∈ enum, reserve ≥ 0, ID matches request</td></tr>
+  </table>
+  <p><b>After the call:</b> schema plus business-rule validation · encode output (never render raw HTML) · groundedness and citation checks ·
+  re-hydrate PII only for authorized users · <b>never execute model output</b> (SQL, shell, eval) without an allowlist or sandbox.
+  In .NET, implement this as a <code>DelegatingChatClient</code> middleware in the <code>Microsoft.Extensions.AI</code> pipeline.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="harness">9. Harness &amp; context engineering</h2>
+  <table>
+    <tr><th>Area</th><th>You decide</th></tr>
+    <tr><td><b>Context</b></td><td>What is always loaded, what loads on demand, what is excluded; freshness; window budget</td></tr>
+    <tr><td><b>Tooling</b></td><td>Which tools, scope, read vs write, credentials, sandbox</td></tr>
+    <tr><td><b>Control</b></td><td>Plan mode, permissions, hooks, max turns, budgets, where humans check in</td></tr>
+    <tr><td><b>Evaluation</b></td><td>What "good" means, and how regressions are caught when the model, prompt or skill changes</td></tr>
+    <tr><td><b>Review and acceptance</b></td><td>Who signs off, with which checklist and evidence (Definition of Done)</td></tr>
+  </table>
+  <div class="grid">
+    <div class="box"><h4>Context principles</h4>
+      <ul><li>Smallest high-signal set ("context rot" is real)</li><li>Just-in-time retrieval through search tools</li>
+      <li>Compaction; progress files (<code>PLAN.md</code>) survive resets</li><li>Sub-agents return digests; trim tool outputs</li>
+      <li>Stable prefix first for prompt caching</li></ul></div>
+    <div class="box"><h4>Tool design (agent–computer interface)</h4>
+      <ul><li>Names and descriptions written like docs for a new hire</li><li>Few typed params, enums over strings</li>
+      <li>Concise results: paginate, return IDs plus summaries</li><li>Actionable errors ("Did you mean …?")</li>
+      <li>Separate read and write tools; least privilege; fewer, better tools</li></ul></div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="evals">10. Evaluation</h2>
+  <div class="grid">
+    <div>
+      <table>
+        <tr><th>Level</th><th>How</th></tr>
+        <tr><td>Component</td><td>Does the skill trigger correctly? Valid tool args? (precision/recall)</td></tr>
+        <tr><td>Task</td><td>Golden tickets with <b>hidden tests</b>, several trials</td></tr>
+        <tr><td>PR</td><td>CI gates + AI pre-review + human review</td></tr>
+        <tr><td>Production</td><td>Acceptance, rework, defect escape, cost, lead time</td></tr>
+      </table>
+    </div>
+    <div>
+      <ul>
+        <li><b>Code graders first:</b> build, tests, analyzers, arch tests (NetArchTest), mutation (Stryker.NET), changed-line coverage.</li>
+        <li><b>LLM-as-judge:</b> specific rubric, reasoning before the score, <b>calibrated against human labels</b>, different model family.</li>
+        <li><b>pass@k</b> = at least one of k succeeds (a human picks). <b>pass^k</b> = all k succeed (needed for unattended runs, e.g. <code>sdlc-autonomous</code>).</li>
+        <li>Build the set from closed tickets and every agent-introduced bug. Re-run on any model, prompt, skill or hook change.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="review">11. Reviewing generated code</h2>
+  <p class="callout">AI code is <b>fluent, plausible and confidently wrong</b>. Read the tests first, then the diff. Rank findings by severity.</p>
+  <table>
+    <tr><th>Dimension</th><th>Look for</th></tr>
+    <tr><td>Correctness</td><td>Every acceptance criterion; null, empty, boundaries, time zones, rounding, concurrency; tests that only mirror the implementation</td></tr>
+    <tr><td>Hallucination</td><td>Non-existent APIs and config keys; unknown packages ("slopsquatting"): check existence, maintainer, license, CVEs</td></tr>
+    <tr><td>Security</td><td>SQL/command injection, missing authZ / IDOR, secrets, PII in logs, XSS, over-broad CORS</td></tr>
+    <tr><td>Performance</td><td>N+1, missing <code>AsNoTracking</code>, no paging, sync-over-async</td></tr>
+    <tr><td>Maintainability / scope</td><td>Layer violations, duplicated helpers, "while I was here" refactors, silently changed tests or config</td></tr>
+  </table>
+  <div class="grid">
+    <div class="box bad"><h4>✗ Classic C# AI defects</h4>
+      <ul><li><code>FromSqlRaw($"…'{x}'")</code> (injection)</li><li><code>new HttpClient()</code> per call; <code>.Result</code> (deadlock)</li>
+      <li><code>double</code> for money; <code>DateTime.Now</code></li><li><code>catch (Exception)</code> swallowed; PII in log strings</li>
+      <li>Missing <code>CancellationToken</code>, <code>async void</code>, entities returned from endpoints</li>
+      <li><b>"Made the test pass":</b> loosened asserts, <code>[Skip]</code>, expected values copied from actual output</li></ul></div>
+    <div class="box good"><h4>✓ Hardened</h4>
+      <ul><li><code>FromSql($"…{x}")</code> (parameterized) + <code>AsNoTracking().Take(n)</code></li><li><code>IHttpClientFactory</code> + resilience; <code>await</code> all the way</li>
+      <li><code>decimal</code>; <code>TimeProvider</code></li><li>Catch specific exceptions; structured logs with IDs, no PII</li>
+      <li>DTOs; nullable on; <code>TreatWarningsAsErrors</code>; analyzers and BannedApiAnalyzers</li>
+      <li>Front-end: correct <code>useEffect</code> deps and cleanup, no <code>dangerouslySetInnerHTML</code>/<code>bypassSecurityTrustHtml</code>, <code>strict</code> TS, zod at the boundary</li></ul></div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="security">12. Security for LLM apps &amp; coding agents</h2>
+  <table>
+    <tr><th>OWASP LLM 2025</th><th>Mitigation</th><th>OWASP LLM 2025</th><th>Mitigation</th></tr>
+    <tr><td>01 Prompt injection</td><td>Separate data from instructions; least privilege; human approval</td><td>06 Excessive agency</td><td>Minimal tools, scoped credentials, confirmations</td></tr>
+    <tr><td>02 Sensitive info disclosure</td><td>Redact before the call; authZ-scoped retrieval</td><td>07 System prompt leakage</td><td>No secrets or authZ logic in prompts</td></tr>
+    <tr><td>03 Supply chain</td><td>Vet models, MCP servers, skills, plugins; pin versions</td><td>08 Vector/embedding weaknesses</td><td>Per-tenant filters; access control at retrieval</td></tr>
+    <tr><td>04 Data/model poisoning</td><td>Control indexed sources and provenance</td><td>09 Misinformation</td><td>Grounding, citations, evals, review</td></tr>
+    <tr><td>05 Improper output handling</td><td>Validate and encode; never execute directly</td><td>10 Unbounded consumption</td><td>Rate limits, budgets, timeouts, max turns</td></tr>
+  </table>
+  <div class="warn"><b>Lethal trifecta:</b> private data + untrusted content + a way to communicate externally = exfiltration risk.
+  <b>Break one leg</b>, e.g. no outbound network from the coding sandbox. Adopting Marketplace or factory assets: read the skill, hook and
+  workflow text, check its data and credentials, pin the version, run it against your evals in a sandbox, and assign an owner.</div>
+
+  <!-- =============================================================== -->
+  <h2 id="azure">13. Azure, legacy modernization, CI/CD</h2>
+  <div class="grid3">
+    <div class="box"><h4>Azure building blocks</h4>
+      <ul><li>Azure OpenAI in <b>Microsoft Foundry</b>; regional or data-zone deployments</li>
+      <li>Managed Identity + <code>DefaultAzureCredential</code>; Key Vault</li>
+      <li>AI Content Safety: <b>Prompt Shields</b>, groundedness detection</li>
+      <li>APIM GenAI gateway: token limits and metrics, semantic cache</li>
+      <li>AI Search (hybrid, security trimming); App Insights via OTel</li>
+      <li>Private endpoints; Durable Functions for long workflows</li></ul></div>
+    <div class="box"><h4>Legacy, incrementally</h4>
+      <ol><li><b>Understand:</b> agents explain modules and map dependencies</li>
+      <li><b>Pin behavior:</b> characterization / golden-master tests (Verify)</li>
+      <li><b>Strangler fig:</b> YARP, route by route, System.Web adapters</li>
+      <li><b>AI-assisted upgrade</b> in small PRs, each green</li>
+      <li><b>Data last:</b> anti-corruption layer, outbox/CDC, dual-run</li></ol>
+      <p class="muted">Insurance: auditability, PII and health data, <code>decimal</code> and jurisdiction rounding, effective-dated data.</p></div>
+    <div class="box"><h4>CI/CD rules</h4>
+      <ul><li>Build <code>-warnaserror</code>, tests, <code>format --verify-no-changes</code>, vulnerable-package scan, CodeQL</li>
+      <li>AI reviewer is <b>advisory only</b>: it comments, never approves</li>
+      <li><b>Harness assets are code</b>: prompts, skills, hooks, guides and workflows are reviewed and evaluated</li>
+      <li>Branch protection with at least 1 human approval</li>
+      <li>Provenance trailers/labels on AI-assisted PRs</li>
+      <li>Same checks locally (hooks) and in CI (authoritative)</li></ul></div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="qa">14. Rapid-fire Q&amp;A</h2>
+  <table>
+    <tr><th style="width:34%">Question</th><th>Answer in two sentences</th></tr>
+    <tr><td>Workflow vs agent?</td><td>In a workflow my code owns the control flow; in an agent the model does. I default to workflows (predictable, cheap, auditable) and put agentic nodes inside them where the path is unknown.</td></tr>
+    <tr><td>Skill vs hook vs AGENTS.md vs MCP?</td><td>Always-needed facts go in AGENTS.md, task know-how in a skill, never-break rules in a hook plus CI, system access in MCP. If the model ignoring it would be an incident, it can't live only in a prompt.</td></tr>
+    <tr><td>Why guardrails <i>before</i> the call?</td><td>They're cheap, fast, testable, auditable and injection-proof, and once data reaches a model you can't take it back. I validate again afterwards, because schemas catch shape, not truth.</td></tr>
+    <tr><td>"All tests pass," says the agent.</td><td>That's a claim. CI re-runs everything, I diff the test files, test paths are protected by a PreToolUse hook, and a Stop hook runs the tests itself.</td></tr>
+    <tr><td>Injection via Jira tickets or PR comments?</td><td>Limit what the agent can <i>do</i> (least privilege, no prod credentials, no open egress, human approval to push), which breaks the trifecta. Detection and delimiting are extra layers, not the defense.</td></tr>
+    <tr><td>Standard vs light vs autonomous flow?</td><td>Standard is the default, with eleven stages and a human at every gate. Light is for small, clear tasks (no spec, at most 3 questions). Autonomous runs the same stages with stand-ins and stops on its escalation rule, so it needs pass^k-level reliability and auditable artifacts.</td></tr>
+    <tr><td>Why read-only lenses plus one weigher?</td><td>Independent lenses avoid groupthink and keep each one's context small. A single synthesis or triage step dedupes, checks reachability and assigns severity consistently, so the verdict comes from one place.</td></tr>
+    <tr><td>Why a "blind" reviewer?</td><td>Without project knowledge it can't rationalize the diff, so it spots what's missing. The acceptance, edge-case and verification-gap lenses cover what it can't see.</td></tr>
+    <tr><td>Agent keeps using <code>DateTime.Now</code> / <code>double</code>.</td><td>A banned-API analyzer fails the build (the guarantee), a line in the guides gets it right first time (the optimization), and an eval case prevents regression. In the factory, the harvester carries review lessons into the guides.</td></tr>
+    <tr><td>1,200-line AI PR across 30 files?</td><td>Don't line-review it yet. Check scope against the ticket, split it into vertical slices, then fix the harness (plan constraints, smaller tasks).</td></tr>
+    <tr><td>Unknown NuGet package added?</td><td>Verify it exists and is the right one (slopsquatting), check maintainer, license, CVEs and whether the BCL already covers it. A "no new packages without asking" rule plus a dependency-review CI check stops it recurring.</td></tr>
+    <tr><td>Well-formed but wrong output mid-workflow?</td><td>Deterministic business-rule checks, re-deriving key values in code, a second-model check or human interrupt on high-risk paths, and idempotent downstream steps. Add the failure as an eval case.</td></tr>
+    <tr><td>"100% AI-generated code," says leadership.</td><td>Reframe it as faster delivery at equal or better quality, measured with DORA and defect metrics. Start with high-fit work and invest in the harness so the percentage rises safely.</td></tr>
+  </table>
+
+  <!-- =============================================================== -->
+  <h2 id="ask">15. Questions to ask them</h2>
+  <ul>
+    <li>Which SDLC Factory flow do teams use most (standard, light, autonomous)? Who picks it, and what are the official <b>eleven stages</b>?</li>
+    <li>What is the <b>escalation rule</b> in autonomous runs, and how are stand-in decisions audited afterwards?</li>
+    <li>Is codegraph available here, or do runs fall back to filesystem research? Which ticket and SCM adapters are configured?</li>
+    <li>How are <code>.ai-run/guides</code> owned? Does knowledge-harvester run on a CI schedule, and who reviews its MRs?</li>
+    <li>How do you measure factory output: acceptance rate, defect escape, complexity calibration accuracy?</li>
+    <li>What guardrails protect client PII in prompts and data sources? How do Marketplace assets get vetted?</li>
+    <li>What does the legacy estate look like (.NET Framework, WCF, stored procedures), and what's the path onto Azure?</li>
+  </ul>
+  <p class="muted">Full explanations, code samples (guardrail middleware, hooks, AGENTS.md, eval YAML) and sources are in the
+  <a href="ai_native_delivery_interview_study_guide.html">study guide</a>.</p>
+</main>
+</body>
+</html>

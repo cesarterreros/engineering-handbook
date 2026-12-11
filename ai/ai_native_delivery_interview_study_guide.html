@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI-Native Software Delivery (.NET + CodeMie) — Interview Study Guide</title>
+  <style>
+    :root { --fg:#111; --muted:#555; --accent:#0b5fff; --bg:#fff; --codebg:#f6f8fa; --border:#ddd; --warn:#b45309; --ok:#047857; }
+    body { font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--fg); background:var(--bg); margin:0; }
+    header { padding:28px 34px; border-bottom:1px solid var(--border); }
+    h1 { margin:0 0 8px 0; font-size:28px; color:blue; }
+    .subtitle { color:var(--muted); margin:0; line-height:1.4; }
+    main { padding:22px 34px 60px; max-width: 1100px; }
+    h2 { margin-top:30px; padding-top:10px; border-top:1px solid var(--border); color:blue; }
+    h3 { margin-top:20px; color:blue; }
+    h4 { margin-top:14px; color:blue; }
+    p, li { line-height:1.5; }
+    code, pre { font-family: "Cascadia Code","Cascadia Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace; }
+    p code, li code, td code, h1 code, h2 code, h3 code, h4 code, summary code {
+      background:var(--codebg); color:#0b216f; padding:1px 5px; border-radius:4px; font-size:0.92em;
+    }
+    pre {
+      background:#1e1e1e; color:#d4d4d4; padding:14px 16px; overflow:auto; border-radius:8px;
+      border:1px solid #333; font-size:13.5px; line-height:1.5; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    pre code { background:transparent; color:inherit; padding:0; border:0; font-size:inherit; }
+    pre.cmd { background:#000; color:#c0c0c0; border:1px solid #808080; font-family:"Consolas","Lucida Console",monospace; border-radius:4px; padding:0; overflow:hidden; }
+    pre.cmd::before { content:"Terminal"; display:block; background:#c0c0c0; color:#000; font-family:"Segoe UI",Tahoma,sans-serif; font-size:12px; padding:3px 8px; border-bottom:1px solid #808080; }
+    pre.cmd code { display:block; padding:12px 14px; color:#c0c0c0; overflow:auto; }
+    pre.diagram { background:#fbfcff; color:#0b216f; border:1px solid var(--border); box-shadow:none; }
+    .callout { border-left: 4px solid var(--accent); background:#f3f7ff; padding:10px 14px; border-radius:8px; margin:12px 0; }
+    .warn { border-left: 4px solid var(--warn); background:#fff7ed; padding:10px 14px; border-radius:8px; margin:12px 0; }
+    .tip { border-left: 4px solid var(--ok); background:#ecfdf5; padding:10px 14px; border-radius:8px; margin:12px 0; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+    .box { border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+    .box h4 { margin-top:0; }
+    .bad h4 { color:#b91c1c; }
+    .good h4 { color:var(--ok); }
+    .muted { color:var(--muted); }
+    table { border-collapse:collapse; width:100%; margin:10px 0; font-size:14px; }
+    th, td { border:1px solid var(--border); padding:6px 9px; text-align:left; vertical-align:top; }
+    th { background:#eef3ff; }
+    details { border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:8px 0; }
+    details[open] { background:#fafbff; }
+    summary { cursor:pointer; font-weight:600; }
+    .toc a { color:var(--accent); text-decoration:none; }
+    .toc a:hover { text-decoration:underline; }
+    .toc ol { columns:2; }
+    .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; background:#eef3ff; color:#0b216f; margin-left:6px; vertical-align:middle; }
+    .tag.verify { background:#fff7ed; color:#9a3412; }
+    @media (max-width: 800px) { .grid { grid-template-columns:1fr; } .toc ol { columns:1; } }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      a { color: inherit; text-decoration: none; }
+      pre { white-space: pre-wrap; word-break: break-word; page-break-inside: avoid;
+            box-shadow: none !important; overflow: visible !important; }
+      pre.cmd { overflow: visible !important; }
+      .grid { grid-template-columns: 1fr; }
+      details { page-break-inside: avoid; }
+      details > *:not(summary) { display:block !important; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>AI-Native Software Delivery (.NET + CodeMie) — Interview Study Guide</h1>
+  <p class="subtitle">
+    Current as of <b>December 2026</b>. Written for a <b>Key Software Developer</b> role on an insurance platform:
+    .NET / ASP.NET Core on Azure, React or Angular, and an "AI Factory" (EPAM AI/Run <b>CodeMie</b>) where
+    <b>AI-generated code is the starting point</b>. Covers orchestrations, workflows, agents, skills, hooks,
+    <b>deterministic guardrails before LLM calls</b>, <b>agent harness design</b> (context, tooling, evaluation, review and acceptance),
+    critical review of generated code, evaluation, security, Azure, and legacy modernization. Ends with interview Q&amp;A and scenario drills.
+  </p>
+</header>
+
+<main>
+  <section class="toc">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#pitch">Pitch &amp; reading the job description</a></li>
+      <li><a href="#vocab">Vocabulary: the AI-native building blocks</a></li>
+      <li><a href="#mental-model">Mental model: deterministic shell, probabilistic core</a></li>
+      <li><a href="#delivery-flow">AI-native delivery flow</a></li>
+      <li><a href="#codemie">CodeMie / EPAM AI/Run</a></li>
+      <li><a href="#workflows">Workflows &amp; orchestration patterns</a></li>
+      <li><a href="#agents">Agents &amp; tool design</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#hooks">Hooks</a></li>
+      <li><a href="#guardrails">Deterministic guardrails before LLM calls</a></li>
+      <li><a href="#harness">Agent harness design</a></li>
+      <li><a href="#context">Context &amp; prompt engineering</a></li>
+      <li><a href="#evaluation">Evaluating AI-generated code &amp; agents</a></li>
+      <li><a href="#review">Reviewing &amp; hardening generated code</a></li>
+      <li><a href="#security">Security for LLM apps &amp; coding agents</a></li>
+      <li><a href="#azure">Azure building blocks</a></li>
+      <li><a href="#legacy">Modernizing legacy with AI</a></li>
+      <li><a href="#cicd">CI/CD for AI-native delivery</a></li>
+      <li><a href="#qa">Interview Q&amp;A</a></li>
+      <li><a href="#drills">Scenario drills</a></li>
+      <li><a href="#ask">Questions to ask them</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </section>
+
+  <!-- =============================================================== -->
+  <h2 id="pitch">1. Pitch &amp; reading the job description</h2>
+  <div class="callout">
+    <b>60-second pitch:</b> "I treat the LLM as a fast but unreliable junior teammate inside a deterministic system.
+    I design the <b>harness</b> around it: the context it sees (repo instructions, skills, retrieved code), the tools it may
+    use (least-privilege, via MCP), and the gates it must pass. <b>Deterministic guardrails</b> run before any model call:
+    validation, redaction, policy and budget checks. <b>Hooks</b> enforce rules on every tool call. Build, tests, analyzers
+    and schema checks run after it. Generated code is my <b>first draft, not my answer</b>. I review it for correctness,
+    security, performance and maintainability, and I accept it only when evals and tests say it's right. For orchestration,
+    I use the simplest pattern that works: a single call, then a workflow, then an agent, then multiple agents."
+  </div>
+
+  <table>
+    <tr><th>JD line</th><th>What they are really testing</th><th>Go to</th></tr>
+    <tr><td>Deliver features using the AI Factory (CodeMie), AI-generated code as primary starting point</td><td>Can you run spec → generate → verify → review in small, safe increments, without losing ownership?</td><td><a href="#delivery-flow">§4</a>, <a href="#codemie">§5</a></td></tr>
+    <tr><td>Design and run orchestrations, workflows, agents, skills and hooks</td><td>Do you know the differences, and when to pick each? Can you design one?</td><td><a href="#vocab">§2</a>, <a href="#workflows">§6</a>–<a href="#hooks">§9</a></td></tr>
+    <tr><td>Deterministic guardrails before LLM calls (validation, policy, schema)</td><td>Do you put cheap, testable, injection-proof code in front of the model?</td><td><a href="#guardrails">§10</a></td></tr>
+    <tr><td>Own the agent harness: context, tooling, evaluation, review and acceptance</td><td>Can you make agent output repeatable and measurable, not lucky?</td><td><a href="#harness">§11</a>–<a href="#evaluation">§13</a></td></tr>
+    <tr><td>Review, refactor, harden generated code</td><td>Can you spot plausible-but-wrong code fast?</td><td><a href="#review">§14</a></td></tr>
+    <tr><td>Explore assets from the SDLC Factory / AI Assets Marketplace</td><td>Reuse before you build. Can you evaluate a third-party skill, workflow or MCP server safely?</td><td><a href="#codemie">§5</a>, <a href="#security">§15</a></td></tr>
+    <tr><td>Modernizing legacy platforms under Azure</td><td>Strangler fig plus characterization tests, with AI speeding up comprehension.</td><td><a href="#azure">§16</a>, <a href="#legacy">§17</a></td></tr>
+  </table>
+  <div class="warn">
+    <b>Terminology note:</b> "AI Factory", "SDLC Factory" and "AI Assets Marketplace" appear to be the employer's own
+    program names. The public CodeMie docs describe a <b>Marketplace</b> for assistants, skills and workflows, but they do not
+    define "SDLC Factory". Don't pretend to know their internal setup. Show you know the concepts, and ask how they are
+    organized there (see <a href="#ask">§21</a>).
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="vocab">2. Vocabulary: the AI-native building blocks</h2>
+  <table>
+    <tr><th>Term</th><th>Definition (say it in one breath)</th><th>Who decides the next step?</th><th>.NET delivery example</th></tr>
+    <tr><td><b>LLM call</b></td><td>One prompt in, one completion out. Stateless.</td><td>Your code</td><td>Summarize a claim note</td></tr>
+    <tr><td><b>Tool</b> (function)</td><td>A typed function the model can ask to call. Your runtime executes it and returns the result.</td><td>Model asks, runtime executes</td><td><code>run_tests</code>, <code>read_file</code>, <code>get_policy(id)</code></td></tr>
+    <tr><td><b>Workflow</b></td><td>LLM calls and tools in <b>predefined code paths</b>: a graph you designed.</td><td><b>Your code / graph</b></td><td>Ticket → plan → generate → test → review</td></tr>
+    <tr><td><b>Agent</b></td><td>An LLM in a <b>loop</b>, choosing tools based on feedback until a goal or stop condition.</td><td><b>The model</b></td><td>"Fix the failing test": it reads, edits, runs, repeats</td></tr>
+    <tr><td><b>Orchestration</b></td><td>Coordinating several agents or steps: sequential, concurrent, handoff, group chat, orchestrator-workers.</td><td>Orchestrator (code or LLM)</td><td>Planner agent hands slices to coder agents and a reviewer agent</td></tr>
+    <tr><td><b>Sub-agent</b></td><td>An agent invoked by another agent, with its <b>own context window</b>. It returns a summary.</td><td>Parent agent</td><td>A "codebase explorer" that returns 20 lines, not 200 files</td></tr>
+    <tr><td><b>Skill</b></td><td>A packaged, reusable <b>instruction set</b> (a <code>SKILL.md</code> plus optional scripts and resources) that the agent <b>loads when relevant</b>.</td><td>Model decides to load it</td><td>"Add an EF Core migration the way this team does it"</td></tr>
+    <tr><td><b>Hook</b></td><td><b>Deterministic code</b> that the runtime runs at agent lifecycle events (before or after a tool call, on prompt submit, on stop). It can block, modify or add context.</td><td><b>The runtime, always</b></td><td>Block writes to <code>/Migrations</code>; run <code>dotnet format</code> after every edit</td></tr>
+    <tr><td><b>Guardrail</b></td><td>A check that constrains input or output. <b>Deterministic</b> (code, schema, regex, policy) or probabilistic (classifier, LLM judge).</td><td>Runtime</td><td>Reject a prompt with a policy number in it before it reaches the model</td></tr>
+    <tr><td><b>Harness</b></td><td>Everything around the model: context, tools, permissions, hooks, loop control, feedback, evals, review gates.</td><td>—</td><td>Claude Code / CodeMie CLI plus your repo's config</td></tr>
+    <tr><td><b>MCP</b></td><td>Model Context Protocol: an open standard for exposing tools, resources and prompts to any agent host.</td><td>—</td><td>Jira MCP, Azure DevOps MCP, an internal "policy rules" MCP</td></tr>
+    <tr><td><b>Context engineering</b></td><td>Curating the <b>smallest high-signal set of tokens</b> the model sees at each step.</td><td>You (harness designer)</td><td>AGENTS.md, retrieved files, compaction, sub-agents</td></tr>
+  </table>
+  <div class="tip">
+    <b>Two lines that land well in interviews:</b><br/>
+    • "A <b>skill</b> is something the agent <i>may</i> do. A <b>hook</b> is something that <i>always</i> happens. If a rule must never be broken, it belongs in a hook or a CI gate, not in a prompt."<br/>
+    • "<b>Workflow vs agent</b> is about who owns the control flow. In a workflow my code decides the next step. In an agent the model decides."
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="mental-model">3. Mental model: deterministic shell, probabilistic core</h2>
+<pre class="diagram"><code>  Ticket / spec (acceptance criteria, examples)
+        │
+  ┌─────▼──────────────────────────────────────────────┐
+  │ PRE-LLM DETERMINISTIC GUARDRAILS                     │  authz, input validation, size limits,
+  │                                                      │  PII/secret redaction, policy, budget
+  └─────┬──────────────────────────────────────────────┘
+        │
+  ┌─────▼──────────────────────────────────────────────┐
+  │ HARNESS                                              │
+  │  context: AGENTS.md · skills · retrieved code · memory│
+  │  tools:   MCP servers · CLI · least privilege         │
+  │  control: plan mode · max turns · budget · sandbox    │
+  │    ┌─────────────────────────────┐                    │
+  │    │  MODEL LOOP  plan→act→observe│◄── hooks on every  │
+  │    └─────────────────────────────┘    tool call       │
+  └─────┬──────────────────────────────────────────────┘
+        │
+  ┌─────▼──────────────────────────────────────────────┐
+  │ POST-LLM DETERMINISTIC GATES                         │  JSON schema, build, unit/arch tests,
+  │                                                      │  analyzers, SAST, secret &amp; dep scan
+  └─────┬──────────────────────────────────────────────┘
+        │
+  ┌─────▼──────────────────────────────────────────────┐
+  │ EVALUATION + HUMAN REVIEW &amp; ACCEPTANCE              │  eval scores, PR review, sign-off
+  └─────┬──────────────────────────────────────────────┘
+        ▼
+     Merge → CI/CD → Azure</code></pre>
+  <div class="callout">
+    <b>Core principle:</b> the model is the <b>only non-deterministic component</b>. Surround it with deterministic ones.
+    Use code for anything that can be checked by code, and keep the LLM for what it alone can do (language, judgment, synthesis).
+    Deterministic checks are <b>cheaper, faster, testable, auditable, and can't be prompt-injected</b>.
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="delivery-flow">4. AI-native delivery flow (AI-generated code as the starting point)</h2>
+  <ol>
+    <li><b>Refine the spec.</b> Write acceptance criteria, examples, edge cases and non-functionals (latency, security, audit). Garbage spec in, garbage code out. An agent can help draft it, and a human signs it off.</li>
+    <li><b>Plan before code.</b> Run the agent in plan or read-only mode. It proposes files to touch, approach and risks. <b>You approve the plan.</b> This step is the cheapest place to catch a wrong design.</li>
+    <li><b>Tests first.</b> Write or generate failing tests from the acceptance criteria. For legacy code, write <b>characterization tests</b> first. Make the tests read-only for the coding agent, with a hook or a path rule.</li>
+    <li><b>Generate in small vertical slices.</b> One endpoint, handler or component per iteration. Small diffs are reviewable diffs.</li>
+    <li><b>Self-verification loop.</b> The agent runs <code>dotnet build</code>, <code>dotnet test</code>, lint and type-check, reads the errors and fixes them. A Stop hook can refuse "done" until the tests pass.</li>
+    <li><b>Critical human review.</b> Use the checklist in <a href="#review">§14</a>. Ask the agent to explain non-obvious choices. Verify unfamiliar APIs and packages against the docs.</li>
+    <li><b>Gates and merge.</b> CI runs the same checks plus SAST, secret and dependency scans. A human approves. The PR is labeled AI-assisted for traceability.</li>
+    <li><b>Feed back into the harness.</b> Every repeated review comment becomes a rule in AGENTS.md, a skill, a hook, an analyzer or an eval case. <b>This step is what makes the factory improve over time.</b></li>
+  </ol>
+
+  <div class="grid">
+    <div class="box bad"><h4>Anti-patterns</h4>
+      <ul>
+        <li>One giant prompt: "build the claims module".</li>
+        <li>Accepting code you didn't run or don't understand.</li>
+        <li>Letting the agent edit tests until they pass.</li>
+        <li>Dumping the whole repo into context.</li>
+        <li>Fixing the same agent mistake by hand every time, instead of fixing the harness.</li>
+        <li>Measuring "lines generated" instead of outcomes.</li>
+      </ul>
+    </div>
+    <div class="box good"><h4>Metrics that matter</h4>
+      <ul>
+        <li><b>Acceptance rate</b>: how much generated code is merged with little change.</li>
+        <li><b>Rework / churn</b>: code rewritten within 2–4 weeks.</li>
+        <li><b>Defect escape rate</b> and severity of bugs in AI-assisted PRs.</li>
+        <li><b>Lead time</b> from ticket to production, plus the other DORA metrics.</li>
+        <li><b>Cost per merged PR</b> (tokens) and agent turns per task.</li>
+        <li><b>Review time per PR</b>: if it explodes, slices are too big.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="codemie">5. CodeMie / EPAM AI/Run</h2>
+  <p>
+    <b>EPAM AI/Run™</b> is EPAM's AI-native engineering methodology and toolset. <b>CodeMie</b> is its agent platform. It hosts
+    configurable <b>assistants</b> (agents), indexed <b>data sources</b>, <b>integrations</b>, YAML <b>workflows</b>, <b>skills</b>,
+    and a <b>Marketplace</b>, and it has Python/Node SDKs and a <b>CodeMie CLI</b> that wraps coding agents.
+    EPAM's blog presents it as an SDLC platform with agents working across BA, dev, QA and PM roles.
+  </p>
+
+  <h3>5.1 Platform concepts (from the CodeMie glossary)</h3>
+  <table>
+    <tr><th>Concept</th><th>What it is</th><th>Why it matters for you</th></tr>
+    <tr><td><b>Assistant</b></td><td>An AI agent configured for a role: system instructions, LLM, tools, data sources, skills. Can be built from a template. An orchestrator assistant can call <b>sub-assistants</b>.</td><td>Your "agents". Prompt variables use <code>{{variable_name}}</code>; sensitive ones are masked and encrypted.</td></tr>
+    <tr><td><b>Data source</b></td><td>Indexed content (chunked, embedded, stored in a vector DB): Git repos, Confluence, Jira, files, Google Docs. Assistants can only see indexed data.</td><td>This is the retrieval part of context engineering. Re-index after big changes, and grant each assistant only the data sources it needs.</td></tr>
+    <tr><td><b>Integration</b></td><td>Stored credentials for an external service, at user, user-global or project scope. Referenced by an alias.</td><td>Never put secrets in prompts or YAML. Use <code>integration_alias</code>.</td></tr>
+    <tr><td><b>Tools / MCP</b></td><td>50+ built-in tools, external tools via MCP, and plugins (<code>codemie-plugins</code>, LangChain-compatible).</td><td>Least privilege: give each assistant only the tools it needs.</td></tr>
+    <tr><td><b>Skill</b></td><td>A reusable instruction set loaded by relevance. It can carry required tools. Attached to an assistant, a chat or a workflow (<code>skill_ids</code>).</td><td>Encode team conventions once and reuse them everywhere.</td></tr>
+    <tr><td><b>Workflow</b></td><td>A multi-step, graph-based orchestration of assistants, tools and custom nodes, defined in YAML.</td><td>Your deterministic orchestration layer. See 5.2.</td></tr>
+    <tr><td><b>Marketplace</b></td><td>Pre-built assistants, skills and workflows from CodeMie or users. You can run, chat with or clone them.</td><td>"Explore and adopt assets" in the JD. Evaluate before you adopt them (§15).</td></tr>
+    <tr><td><b>Project / Analytics</b></td><td>An isolated workspace that is also the cost owner. A dashboard shows LLM usage, tokens and cost.</td><td>Cost is a delivery metric now.</td></tr>
+  </table>
+
+  <h3>5.2 Workflow YAML (the orchestration layer)</h3>
+  <p>CodeMie workflows are <b>graphs of states</b>. Each state runs an assistant, a tool, a custom node or a sub-workflow, and <code>next</code> defines transitions.</p>
+<pre><code># Ticket triage → implement → review, with a human approval gate (adapted from the CodeMie docs)
+enable_summarization_node: false
+recursion_limit: 30          # default 50: stops runaway loops
+max_concurrency: 4           # caps parallel states
+
+assistants:
+  - id: planner
+    model: gpt-4.1
+    system_prompt: You turn Jira tickets into implementation plans for a .NET 9 clean-architecture repo.
+    datasource_ids: [claims-api-repo]       # least data
+  - id: reviewer
+    model: claude-sonnet
+    system_prompt: You review diffs against the team checklist. Output JSON only.
+
+states:
+  - id: plan-change
+    assistant_id: planner
+    task: |
+      Produce a plan for: {{task}}
+      Output JSON: {"risk": "low|medium|high", "files": [...], "steps": [...]}
+    output_schema: |
+      {"type":"object",
+       "properties":{"risk":{"type":"string","enum":["low","medium","high"]},
+                     "files":{"type":"array","items":{"type":"string"}},
+                     "steps":{"type":"array","items":{"type":"string"}}},
+       "required":["risk","files","steps"]}
+    retry_policy: { max_attempts: 3, initial_interval: 1.0, backoff_factor: 2.0, max_interval: 60.0 }
+    next:
+      switch:
+        cases:
+          - condition: "risk == 'high'"
+            state_id: human-approval
+        default: review-plan
+
+  - id: human-approval
+    assistant_id: reviewer
+    interrupt_before: true            # human-in-the-loop: Continue / Edit / Abort
+    task: Summarize the plan's risks for the approver.
+    next: { state_id: review-plan }
+
+  - id: review-plan
+    assistant_id: reviewer
+    task: Check the plan against the team checklist.
+    next: { state_id: end }</code></pre>
+
+  <table>
+    <tr><th>Feature</th><th>Key</th><th>Notes</th></tr>
+    <tr><td>Simple / parallel transition</td><td><code>next: {state_id: x}</code> / <code>next: {state_ids: [a, b]}</code></td><td>Fan-out for the parallelization pattern</td></tr>
+    <tr><td>Branching</td><td><code>condition: {expression, then, otherwise}</code>, <code>switch: {cases, default}</code></td><td>Python-style expressions over the previous state's <b>JSON output</b>. Cases are checked in order; <code>default</code> is required. If evaluation fails, the flow goes to <code>otherwise</code> or <code>default</code> silently, so <b>enforce <code>output_schema</code> before branching</b>.</td></tr>
+    <tr><td>Map / iterate</td><td><code>iter_key</code>, <code>finish_iteration</code>, <code>append_to_context</code></td><td>Map-reduce over files or items</td></tr>
+    <tr><td>Structured output</td><td><code>output_schema</code></td><td>A valid JSON Schema is <b>enforced</b> by the provider. An example shape is only a hint.</td></tr>
+    <tr><td>Human in the loop</td><td><code>interrupt_before: true</code></td><td>Formerly <code>wait_for_user_confirmation</code></td></tr>
+    <tr><td>Retries</td><td><code>retry_policy</code></td><td>5xx, timeouts and 429 are retried; 401, 403 and 404 are not</td></tr>
+    <tr><td>Deterministic steps</td><td><code>tools</code> + tool states; <code>custom_nodes</code> (<code>transform_node</code>, <code>state_processor_node</code>)</td><td><code>transform_node</code> runs <b>no LLM</b>. Use it for validation and mapping: a deterministic guardrail inside the graph.</td></tr>
+    <tr><td>Context control</td><td><code>store_in_context</code>, <code>output_key</code>, <code>clear_prior_messages</code>, <code>reset_keys_in_context_store</code>, summarization limits</td><td>Context rot is real, so prune between phases</td></tr>
+    <tr><td>Tool output limits</td><td><code>limit_tool_output_tokens</code> (default 10000), <code>tool_result_json_pointer</code></td><td>Cut huge tool outputs before they reach the model</td></tr>
+    <tr><td>Sub-workflows</td><td>state with <code>workflow_id</code>; <code>max_nesting_level</code></td><td>Composition and reuse</td></tr>
+  </table>
+
+  <h3>5.3 CodeMie CLI (<code>@codemieai/code</code>)</h3>
+  <p>An npm package that wraps several coding agents behind one login, model gateway and analytics layer. It runs Claude Code, OpenAI Codex, Gemini CLI, OpenCode, GitHub Copilot CLI and others, plus a built-in <code>codemie-code</code> agent.</p>
+<pre class="cmd"><code>npm i -g @codemieai/code
+codemie setup                      # profiles: CodeMie SSO, LiteLLM, Bedrock, Anthropic, Ollama…
+codemie doctor
+codemie install claude --supported
+codemie-claude "add pagination to GET /claims"      # run Claude Code through CodeMie
+codemie mcp add jira https://mcp.example/jira --scope project
+codemie setup skills               # sync platform skills → .claude/skills/&lt;slug&gt;/SKILL.md
+codemie setup assistants           # expose platform assistants to the local agent
+codemie skills find dotnet         # search catalogs (EPAM internal, if enabled, and skills.sh)
+codemie plugin install ./my-plugin
+codemie analytics --last 7d        # sessions, tokens, cost, tool success rates (stored locally)
+codemie proxy connect --claude-otlp   # send usage telemetry to CodeMie (Analytics → AI Attribution)</code></pre>
+  <ul>
+    <li><b>Hooks</b> are set per profile in <code>~/.codemie/codemie-cli.config.json</code> under <code>profiles.&lt;name&gt;.hooks</code>. Events: <code>PreToolUse</code>, <code>PostToolUse</code>, <code>UserPromptSubmit</code>, <code>SessionStart</code>, <code>Stop</code>. Hooks have a <code>matcher</code> and <code>type: command | prompt</code>. Exit code <code>2</code> blocks. When hooks disagree, the priority is <b>block &gt; deny &gt; approve &gt; allow</b>. Failures fail open.</li>
+    <li><b>Skills</b> are <code>SKILL.md</code> files with YAML frontmatter (<code>name</code>, <code>description</code>, <code>priority</code>…). They are discovered at project (<code>.codemie/skills/</code>), mode, global and plugin level, and project skills win.</li>
+    <li><b>Plugins</b> use the Claude-Code-compatible manifest <code>.claude-plugin/plugin.json</code>. A plugin bundles skills, commands, agents, hooks and MCP servers, namespaced <code>plugin:component</code>.</li>
+    <li><b>Marketplace publishing (workflows):</b> My Workflows → ⋮ → <i>Publish to Marketplace</i>. You pick 1–3 categories and review inline credentials. Publishing is blocked if the workflow references external (non-inline) assistants or skills. Runners execute with the <b>publisher's</b> data sources and assistants, which is a data-exposure point to check.</li>
+  </ul>
+  <div class="tip">
+    <b>How to talk about it:</b> "CodeMie gives us the factory pieces: shared assistants, skills, workflows and analytics behind
+    one gateway. My job is to make each piece <b>trustworthy</b>: schema-enforced outputs before branching, <code>transform_node</code>s
+    and hooks for deterministic checks, least-privilege tools and data sources, <code>interrupt_before</code> on risky steps,
+    and evals before anything is published to the Marketplace."
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="workflows">6. Workflows &amp; orchestration patterns</h2>
+  <p><b>Ladder of complexity.</b> Start at the top and move down only when it pays off: <b>single call → workflow → single agent → multi-agent</b>. Each step adds cost, latency and failure modes.</p>
+  <table>
+    <tr><th>Pattern</th><th>Shape</th><th>Use when</th><th>Delivery example</th></tr>
+    <tr><td><b>Prompt chaining</b></td><td>A → gate → B → C</td><td>The task splits into fixed steps; you can check the output between steps</td><td>Spec → plan → code → tests, with a schema gate after the plan</td></tr>
+    <tr><td><b>Routing</b></td><td>Classify → specialized path</td><td>Inputs fall into distinct types that need different handling or models</td><td>Bug vs feature vs refactor ticket; cheap model for easy items</td></tr>
+    <tr><td><b>Parallelization</b> (sectioning / voting)</td><td>Fan-out → aggregate</td><td>Independent subtasks, or you want several opinions</td><td>Security, performance and style reviewers in parallel; 3 votes on "is this a breaking change?"</td></tr>
+    <tr><td><b>Orchestrator–workers</b></td><td>LLM plans subtasks dynamically → workers → synthesize</td><td>You can't know the subtasks ahead of time</td><td>A multi-file change across API, domain and UI</td></tr>
+    <tr><td><b>Evaluator–optimizer</b></td><td>Generate ↔ critique loop</td><td>There are clear criteria and iteration measurably helps</td><td>Generate code → run tests and a reviewer → fix, max N rounds</td></tr>
+    <tr><td><b>Autonomous agent</b></td><td>Loop with tools and environment feedback</td><td>Open-ended, the number of steps is unknown, and errors are recoverable</td><td>"Make this failing build green"</td></tr>
+    <tr><td><b>Handoff</b></td><td>Agent A transfers control to agent B</td><td>Expertise switches mid-task</td><td>Triage agent → claims-domain agent</td></tr>
+    <tr><td><b>Group chat / magentic</b></td><td>A manager coordinates several agents over shared state</td><td>Open-ended collaborative problems (rarely needed)</td><td>Design exploration</td></tr>
+  </table>
+
+  <h3>Workflow design checklist</h3>
+  <ul>
+    <li><b>State and checkpoints:</b> can you resume after a crash or a human pause? Is each step idempotent?</li>
+    <li><b>Typed contracts between steps:</b> JSON Schema or C# records, validated in code.</li>
+    <li><b>Stop conditions:</b> max iterations or recursion limit, token or cost budget, wall-clock timeout.</li>
+    <li><b>Error paths:</b> retries with backoff for transient errors only. Fall back to a human or a simpler path.</li>
+    <li><b>Human in the loop</b> on irreversible or high-risk steps: merge, deploy, data writes, anything touching customer money.</li>
+    <li><b>Observability:</b> trace every step (OpenTelemetry GenAI conventions), including prompts, tool calls, tokens and cost.</li>
+  </ul>
+
+  <h3>Example: evaluator–optimizer in C# (Microsoft.Extensions.AI)</h3>
+<pre><code>public sealed record Review(bool Approved, string[] Issues);
+
+public async Task&lt;string&gt; GenerateWithReviewAsync(IChatClient chat, string spec, CancellationToken ct)
+{
+    const int maxRounds = 3;                                   // deterministic stop condition
+    string code = (await chat.GetResponseAsync(Prompts.Generate(spec), cancellationToken: ct)).Text;
+
+    for (int round = 1; round &lt;= maxRounds; round++)
+    {
+        // 1) Deterministic gate first: cheap and objective
+        var build = await _compiler.TryCompileAsync(code, ct);
+        if (!build.Success)
+        {
+            code = (await chat.GetResponseAsync(Prompts.FixBuild(code, build.Errors), cancellationToken: ct)).Text;
+            continue;
+        }
+
+        // 2) LLM evaluator with structured output, then validated in code
+        var review = (await chat.GetResponseAsync&lt;Review&gt;(Prompts.Review(spec, code), cancellationToken: ct)).Result;
+        if (review.Approved) return code;
+
+        code = (await chat.GetResponseAsync(Prompts.Revise(code, review.Issues), cancellationToken: ct)).Text;
+    }
+    throw new NeedsHumanException("Not approved after max rounds");  // escalate, don't loop forever
+}</code></pre>
+
+  <!-- =============================================================== -->
+  <h2 id="agents">7. Agents &amp; tool design</h2>
+<pre><code>// The agent loop, stripped to its essence
+var messages = new List&lt;ChatMessage&gt; { new(ChatRole.System, systemPrompt), new(ChatRole.User, goal) };
+for (int turn = 0; turn &lt; MaxTurns; turn++)                       // hard cap
+{
+    var response = await model.GetResponseAsync(messages, new ChatOptions { Tools = tools }, ct);
+    messages.AddMessages(response);
+    var calls = response.Messages.SelectMany(m =&gt; m.Contents).OfType&lt;FunctionCallContent&gt;().ToList();
+    if (calls.Count == 0) break;                                    // model says it's done
+    foreach (var call in calls)
+    {
+        var verdict = await hooks.PreToolUseAsync(call);            // deterministic policy
+        object? result = verdict.Allowed ? await Execute(call, ct) : $"Blocked: {verdict.Reason}";
+        await hooks.PostToolUseAsync(call, result);
+        messages.Add(new(ChatRole.Tool, [new FunctionResultContent(call.CallId, result)]));
+    }
+    budget.ThrowIfExceeded(response.Usage);                         // token/cost cap
+}</code></pre>
+  <p class="muted">In practice <code>.UseFunctionInvocation()</code> in Microsoft.Extensions.AI, or Microsoft Agent Framework, runs this loop for you. Know what it does underneath.</p>
+
+  <h3>Tool design (the "agent–computer interface")</h3>
+  <ul>
+    <li><b>Clear names and descriptions:</b> write them like docs for a new hire, with examples and edge cases. The description <i>is</i> the prompt.</li>
+    <li><b>Few, well-typed parameters.</b> Use enums over free strings, and avoid formats that are easy to get wrong (absolute paths beat relative ones).</li>
+    <li><b>Concise, high-signal results:</b> paginate and truncate. Return IDs plus summaries, not 5 MB of JSON.</li>
+    <li><b>Actionable errors:</b> "File not found. Did you mean src/Claims/ClaimService.cs?" beats a stack trace.</li>
+    <li><b>Separate read and write tools.</b> Make writes idempotent where possible. Destructive actions need confirmation.</li>
+    <li><b>Least privilege:</b> scope tokens, directories and environments. A coding agent never needs production credentials.</li>
+    <li><b>Fewer, better tools:</b> 40 overlapping tools confuse the model, and each definition costs context.</li>
+  </ul>
+  <h3>When to use sub-agents</h3>
+  <p>Use a sub-agent to <b>isolate context</b>, for example for exploration, research or log analysis that would flood the main context. It returns a condensed result. It is also useful for parallel independent work and for role separation, such as a reviewer that didn't write the code. Don't use sub-agents for tightly coupled edits to the same files.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="skills">8. Skills</h2>
+  <p>A skill is a folder with a <code>SKILL.md</code> (YAML frontmatter plus instructions) and optional scripts, templates and reference docs. It follows the <b>Agent Skills</b> format used by Claude Code, CodeMie CLI and others.</p>
+  <p><b>Progressive disclosure</b> is the key idea. Only the <code>name</code> and <code>description</code> are always in context (a few dozen tokens). The body loads when the model decides the skill is relevant, and bundled files load only when referenced. So you can install many skills without bloating context.</p>
+<pre><code>.claude/skills/ef-core-migration/        (or .codemie/skills/…)
+├── SKILL.md
+├── scripts/check-migration.ps1
+└── reference/naming-conventions.md</code></pre>
+<pre><code>---
+name: ef-core-migration
+description: Use when adding or changing EF Core entities or DbContext mappings in the Claims API.
+  Creates a migration following team naming and safety rules. Not for raw SQL scripts.
+---
+# EF Core migration (Claims API)
+
+1. Change the entity in `src/Claims.Domain` and the mapping in `src/Claims.Infrastructure/Persistence/Configurations`.
+2. Create the migration from the repo root:
+   `dotnet ef migrations add &lt;VerbNoun&gt; -p src/Claims.Infrastructure -s src/Claims.Api`
+3. Run `scripts/check-migration.ps1`. It fails on DropColumn/DropTable without a `-- approved-destructive` note.
+4. Never edit an existing migration that has been merged to `develop`.
+5. Add an integration test under `tests/Claims.IntegrationTests/Migrations`.
+See reference/naming-conventions.md for names.</code></pre>
+
+  <table>
+    <tr><th>Mechanism</th><th>Loaded</th><th>Enforced?</th><th>Use for</th></tr>
+    <tr><td><b>AGENTS.md / CLAUDE.md</b></td><td>Always</td><td>No (advisory)</td><td>Short, universal repo facts: build commands, architecture, conventions</td></tr>
+    <tr><td><b>Skill</b></td><td>On relevance</td><td>No (advisory, but can ship scripts)</td><td>Task-specific how-tos: migrations, new endpoint, release notes</td></tr>
+    <tr><td><b>Hook</b></td><td>Every matching event</td><td><b>Yes</b></td><td>Rules that must never be broken; auto-format; audit</td></tr>
+    <tr><td><b>MCP server</b></td><td>Tool definitions always (or searched)</td><td>Its own authz</td><td>Access to systems: Jira, ADO, databases, internal APIs</td></tr>
+    <tr><td><b>Sub-agent</b></td><td>When delegated</td><td>Own tools and permissions</td><td>Context isolation, specialist roles</td></tr>
+  </table>
+  <div class="tip"><b>Writing good skills:</b> the <code>description</code> decides whether the skill fires, so say <i>when</i> to use it and when not to. Keep the body short and imperative. Put deterministic steps in <b>scripts</b> (the model runs them and doesn't re-derive them). Test triggering with evals: does it fire on the right prompts and stay quiet on the wrong ones? Version it, review it and own it like code.</div>
+
+  <!-- =============================================================== -->
+  <h2 id="hooks">9. Hooks</h2>
+  <p>Hooks are <b>user-defined commands the harness runs at lifecycle events</b>. They turn "please always…" prompts into guaranteed behavior.</p>
+  <table>
+    <tr><th>Event</th><th>Fires</th><th>Typical use</th></tr>
+    <tr><td><code>SessionStart</code></td><td>Session begins</td><td>Inject context: current branch, open ticket, recent failures</td></tr>
+    <tr><td><code>UserPromptSubmit</code></td><td>Before the prompt reaches the model</td><td><b>Pre-LLM guardrail</b>: block secrets or PII in prompts, add policy context</td></tr>
+    <tr><td><code>PreToolUse</code></td><td>Before a tool runs</td><td>Block <code>rm -rf</code>, <code>git push --force</code>, edits to protected paths or test files, production connection strings</td></tr>
+    <tr><td><code>PostToolUse</code></td><td>After a tool succeeds</td><td>Run <code>dotnet format</code> or Prettier on edited files, run affected tests, audit log</td></tr>
+    <tr><td><code>Stop</code></td><td>Agent wants to finish</td><td><b>Acceptance gate</b>: refuse to stop until build and tests pass</td></tr>
+  </table>
+  <p class="muted">Claude Code has more events (e.g. <code>SubagentStop</code>, <code>PreCompact</code>, <code>SessionEnd</code>, <code>Notification</code>). The CodeMie CLI documents the five above.</p>
+  <p><b>Contract (Claude Code style, which CodeMie mirrors):</b> exit <code>0</code> = OK, exit <code>2</code> = <b>block</b> (stderr is fed back to the model so it can adapt), anything else = non-blocking warning. A hook can also print JSON with a decision, reason or extra context.</p>
+<pre><code>// .claude/settings.json (project, committed)
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [ { "type": "command", "command": "pwsh -File .claude/hooks/protect-paths.ps1" } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [ { "type": "command", "command": "pwsh -File .claude/hooks/format-edited-file.ps1" } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "pwsh -File .claude/hooks/require-green-tests.ps1", "timeout": 600 } ] }
+    ]
+  }
+}</code></pre>
+  <p class="muted">Hook scripts read the event payload. In Claude Code the hook gets a JSON payload on stdin (<code>tool_name</code>, <code>tool_input.file_path</code>…). In the CodeMie CLI the payload is in the <code>CODEMIE_HOOK_INPUT</code> env var.</p>
+<pre><code># .claude/hooks/protect-paths.ps1: block edits to tests, migrations and secrets
+$payload = [Console]::In.ReadToEnd() | ConvertFrom-Json
+$path = $payload.tool_input.file_path
+$protected = @('tests/', 'Migrations/', '.env', 'appsettings.Production.json')
+foreach ($p in $protected) {
+    if ($path -like "*$p*") {
+        [Console]::Error.WriteLine("Editing '$path' is not allowed for the agent ($p is protected). Propose the change in your summary instead.")
+        exit 2      # block, and the reason goes back to the model
+    }
+}
+exit 0</code></pre>
+  <div class="warn">
+    <b>Hook caveats:</b> hooks run with <b>your</b> privileges, so review them (and third-party plugin hooks) like any other code.
+    Keep them fast, because they run on every matching event. Decide fail-open vs fail-closed on purpose (CodeMie fails open).
+    Hooks are a <b>local</b> safety net. CI and branch protection are still the real gate, because hooks can be disabled on a dev machine.
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="guardrails">10. Deterministic guardrails before LLM calls</h2>
+  <div class="callout">
+    <b>Why deterministic first?</b> Code checks are <b>cheap</b> (no tokens), <b>fast</b> (microseconds), <b>testable</b> (unit tests),
+    <b>auditable</b> (regulators can read them) and <b>immune to prompt injection</b> (a regex can't be talked out of its rule).
+    Reject or fix bad input <i>before</i> you spend tokens or expose data. Use probabilistic guards (classifiers, LLM judges) as an
+    <b>additional</b> layer, never as the only one.
+  </div>
+
+  <h3>The pre-LLM pipeline (in order)</h3>
+  <table>
+    <tr><th>#</th><th>Guardrail</th><th>How (deterministic)</th><th>Insurance example</th></tr>
+    <tr><td>1</td><td><b>AuthN / AuthZ and tenancy</b></td><td>The user's identity and scope decide what data may enter the prompt</td><td>An agent may only see claims for the adjuster's region</td></tr>
+    <tr><td>2</td><td><b>Input validation</b></td><td>Type, length, encoding, allowlists, required fields (FluentValidation / DataAnnotations)</td><td>Claim note ≤ 8k chars; LOB ∈ {auto, home, life}</td></tr>
+    <tr><td>3</td><td><b>Normalization</b></td><td>Unicode NFKC; strip zero-width and control chars, hidden HTML, base64 blobs</td><td>Defeats "invisible instruction" tricks in uploaded documents</td></tr>
+    <tr><td>4</td><td><b>PII / secret detection and redaction</b></td><td>Regex plus checksums (Luhn, SSN format), a dictionary of policy-number formats, secret scanners; tokenize then re-hydrate after the call</td><td>Replace SSN, policy number and medical codes with <code>&lt;PII_1&gt;</code> before sending to the model</td></tr>
+    <tr><td>5</td><td><b>Policy checks</b></td><td>Is this use case allowed for this user, model and data class? Data residency? Which tools are allowed for this request?</td><td>Health data may only go to an EU-region deployment; no external web tools for claim data</td></tr>
+    <tr><td>6</td><td><b>Injection screening</b></td><td>Heuristics (known patterns, delimiter breaking) plus a classifier such as Prompt Shields, with a <b>deterministic threshold and action</b></td><td>Uploaded PDF containing "ignore previous instructions" is quarantined</td></tr>
+    <tr><td>7</td><td><b>Budget and rate limits</b></td><td>Token estimates, per-user quotas, max context size, max turns</td><td>Stop a runaway agent at $5 per task</td></tr>
+    <tr><td>8</td><td><b>Prompt construction</b></td><td>Templates with clear delimiters; untrusted text <b>only</b> in the user/data slot, never concatenated into system instructions</td><td><code>&lt;claim_note&gt;…&lt;/claim_note&gt;</code> marked as data</td></tr>
+    <tr><td>9</td><td><b>Schema enforcement</b></td><td>Request a JSON Schema / structured output, then <b>validate the response in code</b> anyway</td><td><code>TriageResult</code> must parse, with severity ∈ enum and reserve ≥ 0</td></tr>
+  </table>
+  <p><b>After the call (post-LLM guardrails):</b> schema and business-rule validation, output encoding (never render model HTML raw), groundedness and citation checks, re-hydrating redacted values only for authorized users, and <b>never executing model output directly</b> (SQL, shell, <code>eval</code>) without an allowlist or sandbox.</p>
+
+  <h3>C#: guardrails as <code>IChatClient</code> middleware</h3>
+<pre><code>// Microsoft.Extensions.AI: wrap any model with deterministic checks
+public sealed class GuardrailChatClient(IChatClient inner, IPiiRedactor pii, IPolicyEngine policy,
+                                        ITokenBudget budget, ILogger&lt;GuardrailChatClient&gt; log)
+    : DelegatingChatClient(inner)
+{
+    public override async Task&lt;ChatResponse&gt; GetResponseAsync(
+        IEnumerable&lt;ChatMessage&gt; messages, ChatOptions? options = null, CancellationToken ct = default)
+    {
+        var list = messages.ToList();
+
+        // 1. Size / budget: deterministic, before any spend
+        int estimate = TokenEstimator.Estimate(list);
+        if (estimate &gt; 30_000) throw new GuardrailException("INPUT_TOO_LARGE");
+        budget.Reserve(estimate);
+
+        // 2. Normalize and redact user/tool content (never the system prompt)
+        var redaction = new RedactionMap();
+        foreach (var m in list.Where(m =&gt; m.Role != ChatRole.System))
+            m.Contents = [new TextContent(pii.Redact(TextNormalizer.Clean(m.Text), redaction))];
+
+        // 3. Policy: data class × model × region × tools
+        var decision = policy.Evaluate(new PolicyRequest(redaction.DataClasses, options?.ModelId, options?.Tools));
+        if (!decision.Allowed)
+        {
+            log.LogWarning("LLM call blocked by policy {Rule}", decision.RuleId);   // audit; no PII in logs
+            throw new GuardrailException(decision.RuleId);
+        }
+
+        var response = await base.GetResponseAsync(list, options, ct);
+        budget.Commit(response.Usage);
+        return response;
+    }
+}
+
+// Registration: guardrails sit outside function invocation and telemetry
+builder.Services.AddChatClient(sp =&gt; new AzureOpenAIClient(endpoint, new DefaultAzureCredential())
+        .GetChatClient("gpt-4.1").AsIChatClient())
+    .Use((inner, sp) =&gt; ActivatorUtilities.CreateInstance&lt;GuardrailChatClient&gt;(sp, inner))
+    .UseFunctionInvocation()
+    .UseOpenTelemetry();</code></pre>
+  <p class="muted">Streaming needs the same checks in <code>GetStreamingResponseAsync</code>. Middleware order matters, so check that the pipeline runs in the order you intend <span class="tag verify">verify</span>.</p>
+
+<pre><code>// Schema enforcement and validation on the way back
+public sealed record TriageResult(
+    [property: Required] string ClaimId,
+    [property: AllowedValues("low", "medium", "high")] string Severity,
+    [property: Range(0, 10_000_000)] decimal SuggestedReserve,      // decimal for money, never double
+    [property: MaxLength(5)] string[] Reasons);
+
+var result = await chat.GetResponseAsync&lt;TriageResult&gt;(prompt, cancellationToken: ct);  // structured output
+if (!result.TryGetResult(out var triage) || !Validator.TryValidateObject(triage, new(triage), null, true))
+    return Results.Problem("Model output failed validation", statusCode: 502);           // retry once, then human
+if (triage.ClaimId != request.ClaimId)                                               // business invariant
+    return Results.Problem("Claim mismatch", statusCode: 502);</code></pre>
+
+  <h3>Guardrails in agentic <i>coding</i> (not only runtime apps)</h3>
+  <ul>
+    <li><code>UserPromptSubmit</code> hook: block prompts that contain secrets or production data.</li>
+    <li><code>PreToolUse</code> hook: allowlist commands, protect paths, deny network calls to unknown hosts.</li>
+    <li>Permission modes and sandboxing: the agent runs in a dev container with no production credentials.</li>
+    <li>Branch protection: the agent can't push to <code>main</code>; a human must approve.</li>
+    <li>Input contracts for workflows: validate the ticket (has acceptance criteria and a component label) before an agent picks it up.</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="harness">11. Agent harness design</h2>
+  <p><b>Harness</b> = everything except the model weights. Two teams on the same model get very different results because of the harness. "Owning the harness" means you own these five areas:</p>
+  <table>
+    <tr><th>Area</th><th>Components</th><th>Your decisions</th></tr>
+    <tr><td><b>Context</b></td><td>System prompt, AGENTS.md / CLAUDE.md, skills, retrieved code and docs (data sources, code search), memory files, compaction</td><td>What is always loaded, what loads on demand, what is excluded; how to keep it fresh; context-window budget</td></tr>
+    <tr><td><b>Tooling</b></td><td>Built-in file and shell tools, MCP servers, CLIs, sub-agents</td><td>Which tools, what scope, read vs write, which credentials, sandbox</td></tr>
+    <tr><td><b>Control</b></td><td>Plan mode, permission modes, hooks, max turns, budgets, timeouts, interrupts</td><td>Where the human checkpoints are; what is auto-approved</td></tr>
+    <tr><td><b>Evaluation</b></td><td>Golden task sets, graders, CI evals, production telemetry</td><td>What "good" means and how you detect regressions when the model, prompt or skill changes</td></tr>
+    <tr><td><b>Review and acceptance</b></td><td>Deterministic gates, AI pre-review, human review, Definition of Done</td><td>Who signs off, using which checklist and evidence</td></tr>
+  </table>
+
+  <h3>Example <code>AGENTS.md</code> for a .NET clean-architecture repo</h3>
+<pre><code># Claims Platform: agent instructions
+
+## Build &amp; test
+- Build: `dotnet build Claims.sln -warnaserror`
+- Unit tests: `dotnet test tests/Claims.UnitTests`
+- Front-end: `cd web &amp;&amp; npm run lint &amp;&amp; npm test -- --watch=false`
+
+## Architecture (dependency rule: Api → Application → Domain; Infrastructure → Application)
+- Domain: entities, value objects, no EF/HTTP references.
+- Application: MediatR handlers, FluentValidation validators, interfaces.
+- Infrastructure: EF Core, external clients (IHttpClientFactory + Polly/Resilience).
+- Api: Minimal APIs, ProblemDetails, no business logic.
+
+## Rules
+- Money is `decimal`. Dates use `TimeProvider`, never `DateTime.Now`.
+- Every public async method takes a `CancellationToken`.
+- No new NuGet/npm packages without asking.
+- Never edit files in tests/ to make them pass. Report the failure instead.
+- Never log PII (policy holder name, SSN, policy number).
+
+## Done means
+Build green, tests green, analyzers clean, new behavior covered by tests, summary lists risks.</code></pre>
+  <div class="tip"><b>Keep it short.</b> Every line is loaded on every turn. Put task-specific detail in skills, and enforce hard rules with hooks, analyzers or CI rather than prose. When the agent repeats a mistake, decide which layer should own the fix.</div>
+
+  <!-- =============================================================== -->
+  <h2 id="context">12. Context &amp; prompt engineering</h2>
+  <div class="grid">
+    <div class="box"><h4>Context engineering principles</h4>
+      <ul>
+        <li><b>Smallest high-signal token set.</b> More context is not better; "context rot" lowers recall as the window fills.</li>
+        <li><b>Just-in-time retrieval:</b> give the agent search and read tools rather than pre-loading everything.</li>
+        <li><b>Compaction:</b> summarize long histories and keep decisions, open issues and file paths.</li>
+        <li><b>Structured notes and memory:</b> a progress file (<code>PLAN.md</code>, <code>NOTES.md</code>) survives resets.</li>
+        <li><b>Sub-agents</b> to explore and return digests.</li>
+        <li><b>Trim tool outputs</b> by paging, filtering and JSON pointers.</li>
+        <li><b>Prompt caching:</b> put a stable prefix first (system prompt, tools, AGENTS.md) for cost and latency.</li>
+      </ul>
+    </div>
+    <div class="box"><h4>Prompt engineering for code generation</h4>
+      <ul>
+        <li>State the <b>goal, constraints and acceptance criteria</b>, and say what "done" means.</li>
+        <li>Give <b>examples from this codebase</b> ("follow the pattern in <code>CreatePolicyHandler.cs</code>").</li>
+        <li>Ask for a <b>plan first</b>, then implementation.</li>
+        <li>Use clear <b>delimiters</b> (XML tags) between instructions and data.</li>
+        <li>Ask it to <b>say when it is unsure</b> and to list assumptions.</li>
+        <li>Prefer <b>positive instructions</b> ("use X") over long lists of don'ts.</li>
+        <li>Request <b>structured output</b> where code will consume it.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- =============================================================== -->
+  <h2 id="evaluation">13. Evaluating AI-generated code &amp; agents</h2>
+  <p><b>Evals are the unit tests of your harness.</b> Without them every model, prompt or skill change is a guess.</p>
+  <table>
+    <tr><th>Level</th><th>What you evaluate</th><th>How</th></tr>
+    <tr><td><b>Component</b></td><td>Does the skill trigger correctly? Does the tool get called with valid args? Is the classifier's routing right?</td><td>Small labeled sets; precision and recall of triggering</td></tr>
+    <tr><td><b>Task</b></td><td>Given a real ticket and repo snapshot, does the agent produce a correct change?</td><td>Golden tasks with <b>hidden tests</b> (SWE-bench style); pass@k / pass^k</td></tr>
+    <tr><td><b>PR / change</b></td><td>Is this specific generated diff acceptable?</td><td>CI gates plus AI pre-review plus human review</td></tr>
+    <tr><td><b>Production</b></td><td>Is the factory getting better?</td><td>Acceptance rate, rework, defect escape, cost, lead time</td></tr>
+  </table>
+
+  <h3>Grader types</h3>
+  <ul>
+    <li><b>Code-based (preferred):</b> it compiles, tests pass, analyzers are clean, architecture tests pass (NetArchTest / ArchUnitNET), mutation score (Stryker.NET), coverage of changed lines, performance benchmarks (BenchmarkDotNet). These are deterministic and cheap.</li>
+    <li><b>LLM-as-judge:</b> for readability, adherence to conventions, quality of explanations. Use a <b>specific rubric</b>, ask for reasoning, then a score. <b>Calibrate against human labels</b> and watch for position and verbosity bias. A different model family as judge helps.</li>
+    <li><b>Human:</b> the gold standard; it's expensive, so use it to build and calibrate the other two.</li>
+  </ul>
+  <div class="callout"><b>pass@k vs pass^k:</b> pass@k = at least one of k tries succeeds (fine when a human picks). pass^k = <b>all</b> k tries succeed (what you need for unattended automation). Run several trials, because single runs of non-deterministic systems are anecdotes.</div>
+<pre><code># evals/tasks/add-claim-status-filter.yaml (illustrative format)
+id: add-claim-status-filter
+repo_ref: 4f2c1a9                     # pinned snapshot
+prompt: "GET /claims should accept ?status=Open|Closed|Pending. Invalid values → 400 ProblemDetails."
+graders:
+  - type: command
+    run: dotnet test tests/Claims.HiddenTests --filter Category=StatusFilter   # hidden from the agent
+  - type: command
+    run: dotnet build -warnaserror
+  - type: llm_judge
+    rubric: "Uses enum binding not string comparison; validation in FluentValidation; no business logic in endpoint."
+    pass_threshold: 4/5
+trials: 5
+metrics: [pass_rate, avg_turns, avg_cost_usd, avg_duration_s]</code></pre>
+  <p><b>Build the eval set from reality:</b> closed tickets with their merged diffs and tests, plus every bug an agent introduced (regression cases). Re-run the suite whenever you change the model, the system prompt, a skill, a hook or a tool.</p>
+
+  <!-- =============================================================== -->
+  <h2 id="review">14. Reviewing &amp; hardening generated code</h2>
+  <div class="callout"><b>Review mindset:</b> AI code is <b>fluent, plausible and confidently wrong</b> in subtle places. Review it as if it came from a fast new hire who never ran it. Check that it does the <i>right</i> thing, not just that it looks right: read the tests first, then the diff.</div>
+
+  <h3>Review checklist</h3>
+  <table>
+    <tr><th>Dimension</th><th>Look for</th></tr>
+    <tr><td><b>Correctness</b></td><td>Does it meet <i>every</i> acceptance criterion? Edge cases: null, empty, boundaries, time zones, rounding, concurrency. Are the tests meaningful, or do they just mirror the implementation?</td></tr>
+    <tr><td><b>Hallucinations</b></td><td>Non-existent APIs, overloads, config keys, NuGet/npm packages ("slopsquatting"). Check that every new dependency exists, is maintained and is licensed correctly.</td></tr>
+    <tr><td><b>Security</b></td><td>Injection (SQL, command, LDAP), missing authZ (<code>[AllowAnonymous]</code>, IDOR), secrets in code, PII in logs, XSS, unsafe deserialization, over-broad CORS</td></tr>
+    <tr><td><b>Performance</b></td><td>N+1 queries, missing <code>AsNoTracking</code>, loading whole tables, sync-over-async, allocations in hot paths, missing pagination</td></tr>
+    <tr><td><b>Maintainability</b></td><td>Clean-architecture violations, duplicated logic (AI rarely reuses existing helpers), dead code, over-engineering, inconsistent naming</td></tr>
+    <tr><td><b>Scope</b></td><td>Unrelated changes, "while I was here" refactors, silently changed tests or config</td></tr>
+  </table>
+
+  <h3>Common AI defects in C# / ASP.NET Core</h3>
+  <div class="grid">
+    <div class="box bad"><h4>✗ Generated</h4>
+<pre><code>// SQL injection: string interpolation into raw SQL
+var claims = db.Claims
+  .FromSqlRaw($"SELECT * FROM Claims WHERE PolicyNo = '{policyNo}'")
+  .ToList();                                  // sync, no paging</code></pre></div>
+    <div class="box good"><h4>✓ Hardened</h4>
+<pre><code>// FromSql + interpolation = parameterized (EF Core 7+)
+var claims = await db.Claims
+  .FromSql($"SELECT * FROM Claims WHERE PolicyNo = {policyNo}")
+  .AsNoTracking().Take(100)
+  .ToListAsync(ct);</code></pre></div>
+    <div class="box bad"><h4>✗ Generated</h4>
+<pre><code>public Quote GetQuote(int id)
+{
+    var client = new HttpClient();            // socket exhaustion
+    var json = client.GetStringAsync(url).Result;   // deadlock risk
+    var premium = double.Parse(json);          // money as double
+    ...
+}</code></pre></div>
+    <div class="box good"><h4>✓ Hardened</h4>
+<pre><code>public async Task&lt;Quote&gt; GetQuoteAsync(int id, CancellationToken ct)
+{
+    var client = _httpClientFactory.CreateClient("rating"); // + resilience handler
+    var dto = await client.GetFromJsonAsync&lt;RatingDto&gt;($"quotes/{id}", ct)
+              ?? throw new RatingUnavailableException(id);
+    return new Quote(dto.Premium /* decimal */);
+}</code></pre></div>
+    <div class="box bad"><h4>✗ Generated</h4>
+<pre><code>try { await ProcessClaim(claim); }
+catch (Exception ex)
+{
+    _logger.LogError($"Failed for {claim.HolderSsn}: {ex}"); // PII + string interp
+}                                              // swallowed
+var due = DateTime.Now.AddDays(30);             // untestable, local time</code></pre></div>
+    <div class="box good"><h4>✓ Hardened</h4>
+<pre><code>try { await ProcessClaimAsync(claim, ct); }
+catch (RatingUnavailableException ex)
+{
+    _logger.LogWarning(ex, "Rating unavailable for claim {ClaimId}", claim.Id);
+    throw;                                      // or map to a domain result
+}
+var due = _timeProvider.GetUtcNow().AddDays(30);</code></pre></div>
+  </div>
+  <ul>
+    <li><b>Also watch for:</b> missing <code>CancellationToken</code> propagation, <code>async void</code>, blocking calls inside locks, the N+1 problem in <code>foreach</code> + lazy loading, <code>ToList()</code> before <code>Where</code>, missing validation on DTOs, endpoints returning entities (over-posting, data leaks), disabled nullable warnings (<code>!</code> everywhere), and tests that only assert "not null".</li>
+    <li><b>The "agent made the test pass" smell:</b> asserts loosened, <code>[Skip]</code> added, expected values copied from actual output, mocks returning exactly what the code wants.</li>
+  </ul>
+
+  <h3>Common AI defects in React / Angular / TypeScript</h3>
+  <table>
+    <tr><th>Defect</th><th>Fix</th></tr>
+    <tr><td>React <code>useEffect</code> with missing or wrong deps; fetch race conditions; no cleanup</td><td>Correct deps, <code>AbortController</code> cleanup, or TanStack Query; lint with <code>react-hooks/exhaustive-deps</code></td></tr>
+    <tr><td><code>dangerouslySetInnerHTML</code> with model or user content</td><td>Render as text, or sanitize with DOMPurify</td></tr>
+    <tr><td>List keys from the array index; derived state duplicated in <code>useState</code></td><td>Stable IDs; compute derived values instead of storing them</td></tr>
+    <tr><td>Angular manual <code>subscribe()</code> without unsubscribe (leaks)</td><td><code>async</code> pipe, signals / <code>toSignal</code>, <code>takeUntilDestroyed()</code></td></tr>
+    <tr><td>Angular <code>bypassSecurityTrustHtml</code> to "make it work"</td><td>Remove it; sanitize or redesign</td></tr>
+    <tr><td><code>any</code>, non-null <code>!</code>, unchecked <code>as</code> casts on API responses</td><td><code>strict</code> mode; validate at the boundary (zod); generated API clients from OpenAPI</td></tr>
+    <tr><td>Missing loading, error and empty states; no accessibility (labels, roles, keyboard)</td><td>Make them part of the acceptance criteria and the review checklist</td></tr>
+  </table>
+
+  <h3>Automate the reviewer's boring half</h3>
+  <p><code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>, <code>&lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;</code>, <code>&lt;AnalysisLevel&gt;latest-recommended&lt;/AnalysisLevel&gt;</code>, .editorconfig plus <code>dotnet format</code>, SonarQube / SonarCloud, CodeQL or Semgrep, <code>dotnet list package --vulnerable</code>, npm audit / Dependabot, secret scanning, ArchUnitNET / NetArchTest for layer rules, Stryker.NET for test strength, ESLint and the TypeScript compiler in strict mode. <b>Humans review intent, design and domain; machines review style and known patterns.</b></p>
+
+  <!-- =============================================================== -->
+  <h2 id="security">15. Security for LLM apps &amp; coding agents</h2>
+  <h3>OWASP Top 10 for LLM Applications (2025)</h3>
+  <table>
+    <tr><th>ID</th><th>Risk</th><th>Key mitigation</th></tr>
+    <tr><td>LLM01</td><td>Prompt Injection (direct and indirect)</td><td>Treat all content as untrusted; separate instructions from data; least privilege; human approval for actions; injection classifiers</td></tr>
+    <tr><td>LLM02</td><td>Sensitive Information Disclosure</td><td>Redact before the call; authZ-scoped retrieval; no secrets in prompts</td></tr>
+    <tr><td>LLM03</td><td>Supply Chain</td><td>Vet models, MCP servers, plugins, skills and packages; pin versions</td></tr>
+    <tr><td>LLM04</td><td>Data and Model Poisoning</td><td>Control indexed sources; provenance; review what goes into data sources</td></tr>
+    <tr><td>LLM05</td><td>Improper Output Handling</td><td>Validate and encode output; never execute it directly</td></tr>
+    <tr><td>LLM06</td><td>Excessive Agency</td><td>Minimal tools and permissions; confirmations; scoped credentials</td></tr>
+    <tr><td>LLM07</td><td>System Prompt Leakage</td><td>No secrets or authZ logic in prompts</td></tr>
+    <tr><td>LLM08</td><td>Vector and Embedding Weaknesses</td><td>Per-tenant indexes or filters; access control at retrieval</td></tr>
+    <tr><td>LLM09</td><td>Misinformation</td><td>Grounding, citations, human review, evals</td></tr>
+    <tr><td>LLM10</td><td>Unbounded Consumption</td><td>Rate limits, token budgets, timeouts, max turns</td></tr>
+  </table>
+  <div class="warn">
+    <b>The "lethal trifecta"</b> (Simon Willison): an agent that has (1) <b>access to private data</b>, (2) <b>exposure to untrusted content</b>
+    (issues, web pages, PR comments, uploaded docs) and (3) <b>a way to communicate externally</b> can be tricked into
+    exfiltrating data. <b>Break at least one leg</b>: e.g. no outbound network from the coding sandbox, or no untrusted input in that session.
+  </div>
+  <h3>Adopting Marketplace assets safely</h3>
+  <ul>
+    <li>Read the asset: the skill text, hook scripts, MCP server code or permissions, and the workflow YAML. Skills and hooks <b>are code and prompts that will run with your access</b>.</li>
+    <li>Check which data sources and credentials it uses. A published CodeMie workflow runs with the <b>publisher's</b> assistants and data sources.</li>
+    <li>Pin a version, run it against your eval set, start in a sandbox or non-production project, and assign an owner.</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="azure">16. Azure building blocks</h2>
+  <table>
+    <tr><th>Need</th><th>Azure service / feature</th></tr>
+    <tr><td>Models</td><td><b>Azure OpenAI</b> in <b>Microsoft Foundry</b> (formerly Azure AI Foundry), with a model catalog that includes non-OpenAI models; regional or data-zone deployments for residency</td></tr>
+    <tr><td>Auth and secrets</td><td><b>Managed Identity</b> + <code>DefaultAzureCredential</code> (no API keys); <b>Key Vault</b>; Entra ID RBAC</td></tr>
+    <tr><td>Safety guardrails</td><td><b>Azure AI Content Safety</b>: harm categories, <b>Prompt Shields</b> (user-prompt and document attacks), groundedness detection, protected-material detection</td></tr>
+    <tr><td>AI gateway</td><td><b>API Management</b> GenAI policies: token rate limits (<code>llm-token-limit</code>), token metrics (<code>llm-emit-token-metric</code>), semantic caching, content-safety policy, load balancing and circuit breaking across deployments <span class="tag verify">verify names</span></td></tr>
+    <tr><td>Retrieval</td><td><b>Azure AI Search</b> (hybrid vector + keyword, security trimming per user)</td></tr>
+    <tr><td>Observability</td><td><b>Application Insights</b> / Azure Monitor via OpenTelemetry (GenAI semantic conventions); Foundry tracing and evaluation</td></tr>
+    <tr><td>Network</td><td>Private endpoints, VNet integration, no public model endpoints for regulated data</td></tr>
+    <tr><td>Hosting</td><td>App Service, Container Apps, AKS; Azure Functions / Durable Functions for long-running workflows</td></tr>
+    <tr><td>CI/CD</td><td>Azure DevOps Pipelines or GitHub Actions with OIDC federated credentials</td></tr>
+  </table>
+
+  <!-- =============================================================== -->
+  <h2 id="legacy">17. Modernizing legacy with AI ("incrementally, under Azure")</h2>
+  <ol>
+    <li><b>Understand first:</b> use agents to <b>explain</b> legacy modules, map dependencies, find dead code and draft docs. This is cheap, high-value and low-risk, because the output is reviewed reading material, not production code.</li>
+    <li><b>Pin behavior:</b> generate <b>characterization tests</b> (approval or snapshot tests, e.g. Verify) that capture what the system does <i>today</i>, bugs included. A human checks that they really run against the legacy code.</li>
+    <li><b>Strangler fig:</b> put a <b>YARP</b> reverse proxy in front. Move route by route to new ASP.NET Core services; System.Web adapters help with incremental ASP.NET Framework → ASP.NET Core migration.</li>
+    <li><b>AI-assisted upgrade:</b> GitHub Copilot app modernization for .NET (successor to .NET Upgrade Assistant <span class="tag verify">verify</span>) or agents with a migration skill: project-file conversion, API replacements, package upgrades. Do it in small PRs, each green against the characterization tests.</li>
+    <li><b>Data last:</b> shared databases are the hard part. Use anti-corruption layers, outbox / CDC, and dual-run comparisons.</li>
+  </ol>
+  <div class="callout"><b>Insurance context:</b> policy administration, rating and quoting, claims, billing, and underwriting rules. Expect strict <b>auditability</b> (who or what changed a premium, and why), regulated <b>PII and health data</b>, money precision (<code>decimal</code>, rounding rules per jurisdiction), effective-dated data, and long-lived business rules buried in stored procedures. Mention that AI-generated changes to rating or rules logic need <b>golden-master tests</b> on real (masked) policy data.</div>
+
+  <!-- =============================================================== -->
+  <h2 id="cicd">18. CI/CD for AI-native delivery</h2>
+<pre><code># .github/workflows/pr.yml (sketch)
+name: pr
+on: pull_request
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '9.0.x' }
+      - run: dotnet build -warnaserror
+      - run: dotnet test --collect:"XPlat Code Coverage"
+      - run: dotnet format --verify-no-changes
+      - run: dotnet list package --vulnerable --include-transitive
+      - run: cd web &amp;&amp; npm ci &amp;&amp; npm run lint &amp;&amp; npm run typecheck &amp;&amp; npm test -- --watch=false
+  codeql:      { uses: ./.github/workflows/codeql.yml }
+  ai-review:   # advisory only: posts comments, never approves
+    if: ${{ !github.event.pull_request.draft }}
+    uses: ./.github/workflows/ai-review.yml
+  harness-evals:   # only when prompts / skills / hooks / workflow YAML change
+    if: contains(join(github.event.pull_request.labels.*.name), 'harness')
+    uses: ./.github/workflows/evals.yml</code></pre>
+  <ul>
+    <li><b>Treat harness assets as code:</b> prompts, skills, hooks, AGENTS.md and workflow YAML are versioned, reviewed and evaluated in CI.</li>
+    <li><b>Branch protection:</b> required checks plus <b>at least one human approval</b>. An AI reviewer is advisory.</li>
+    <li><b>Provenance:</b> mark AI-assisted commits and PRs (trailers or labels) so you can measure defect rates and audit them.</li>
+    <li><b>Same checks locally and in CI:</b> hooks give fast feedback, CI is authoritative.</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="qa">19. Interview Q&amp;A</h2>
+
+  <details><summary>What's the difference between a workflow and an agent? When do you choose each?</summary>
+    <p>In a workflow, <b>my code defines the control flow</b>: fixed steps, with LLM calls at some nodes. In an agent, <b>the model decides</b> the next step in a loop using tools. I default to workflows because they are predictable, cheaper, easier to test and easier to audit, which matters in insurance. I use an agent when the path can't be known in advance (debugging, multi-file changes) and mistakes are recoverable. Often I put agents <i>inside</i> a workflow, with deterministic steps and gates around an agentic node.</p></details>
+
+  <details><summary>Skills vs hooks vs AGENTS.md vs MCP: how do you decide where something goes?</summary>
+    <p>A fact needed on every task, such as the build command or the architecture rule, goes in <b>AGENTS.md</b>, kept short. Task-specific know-how, like how we add a migration, is a <b>skill</b>, loaded only when relevant. A rule that must <b>never</b> be broken, like "don't edit tests" or "no force-push", is a <b>hook</b> plus a CI gate, because prompts are advisory. Access to a system such as Jira, ADO or a rules engine is an <b>MCP server</b>. The test is: if the model ignoring it would be a real incident, it can't live only in a prompt.</p></details>
+
+  <details><summary>Give examples of deterministic guardrails before an LLM call. Why before?</summary>
+    <p>AuthZ-scoped data selection, input validation (size, type, allowlists), Unicode normalization, PII and secret redaction, policy checks (data class × model × region × allowed tools), token budget and rate limits, safe prompt templating, and requesting structured output with a schema. Before, because it's cheaper, faster, unit-testable, auditable and can't be prompt-injected, and because once data reaches a model you can't take it back. After the call I validate the schema and business invariants again, since structured output reduces format errors but does not guarantee the content is valid.</p></details>
+
+  <details><summary>What is an agent harness, and what does "owning" it mean?</summary>
+    <p>Everything around the model: context (instructions, skills, retrieval, memory), tools (MCP, permissions, sandbox), control (plan mode, hooks, budgets, turn limits), evaluation and the review and acceptance gates. Owning it means I'm accountable for the <i>outcome quality</i> of the agent. I curate context, decide tool scopes, write the hooks, maintain the eval set and keep a feedback loop: every recurring defect becomes a rule, skill, hook, analyzer or eval case. I also measure it: acceptance rate, rework, cost per PR.</p></details>
+
+  <details><summary>How do you evaluate AI-generated code?</summary>
+    <p>In layers. First deterministic checks: build, tests (including hidden or acceptance tests the agent didn't write), analyzers, architecture tests, SAST and dependency scans, mutation testing for test quality. Then a rubric-based LLM review for conventions and readability, calibrated against human judgments. Then human review focused on intent, design, domain and security. For the harness itself, I keep a golden task set from real tickets, run several trials and track pass rate, cost and turns, and re-run it on any model, prompt or skill change.</p></details>
+
+  <details><summary>The agent says "all tests pass". Do you trust it?</summary>
+    <p>No. I verify. CI re-runs everything independently. I check the diff of the test files: loosened asserts, skipped tests, expected values copied from actual output. I protect test directories with a PreToolUse hook and use a Stop hook that runs the tests itself. Self-reports from agents are claims, not evidence.</p></details>
+
+  <details><summary>How do you stop prompt injection in a coding agent that reads Jira tickets and PR comments?</summary>
+    <p>Assume any external text can contain instructions. Limit what the agent can <i>do</i>: least-privilege tools, no production credentials, no unrestricted outbound network, protected paths, human approval for pushes and merges. That breaks the "lethal trifecta". Add detection, such as an injection classifier on untrusted inputs, and delimit the data in prompts, but don't rely on detection alone. Log tool calls for audit.</p></details>
+
+  <details><summary>Why use structured output with JSON Schema if you validate afterward anyway?</summary>
+    <p>Schema-constrained decoding makes parse failures rare, which means fewer retries and lower cost. Validation catches what a schema can't express: business invariants (claim ID matches the request, reserve within limits, cross-field rules). They are complementary. In CodeMie this matters because conditions and switches evaluate the JSON output, and a malformed output silently routes to the default branch.</p></details>
+
+  <details><summary>How do you keep context quality high in a large legacy repo?</summary>
+    <p>A short AGENTS.md per area (monorepos can have nested ones), skills for recurring tasks, search tools rather than pre-loading files, sub-agents for exploration that return summaries, trimming of tool outputs, compaction for long sessions, and a progress file for multi-session work. I also fix what confuses the agent: inconsistent naming, missing docs, flaky tests. A codebase that's clear to humans is clear to agents.</p></details>
+
+  <details><summary>An AI-generated PR adds a NuGet package you've never heard of. What do you do?</summary>
+    <p>Verify that it exists on nuget.org and is the right one (typosquatting and "slopsquatting" of hallucinated names are real attacks). Check the maintainer, download count, recent activity, license, known vulnerabilities and transitive dependencies. Ask whether the BCL or an existing dependency already covers it. The AGENTS.md rule "no new packages without asking" plus a CI dependency-review check prevents it from coming back.</p></details>
+
+  <details><summary>How would you introduce a new Marketplace skill or workflow into the team?</summary>
+    <p>Read it fully (prompt, scripts, hooks, required tools and credentials, data sources). Run it in a sandbox project against our eval tasks. Compare it with our current approach on pass rate, cost and review time. Pin the version, document it, assign an owner, roll it out to a pilot group, then measure acceptance and rework before a wider rollout.</p></details>
+
+  <details><summary>What metrics show that AI-native delivery is working?</summary>
+    <p>Outcome metrics, not volume: lead time, change-failure rate and the other DORA metrics; defect escape rate of AI-assisted vs manual PRs; acceptance and rework rate of generated code; review time per PR; cost per merged PR; developer-reported friction. Lines of code generated is a vanity metric.</p></details>
+
+  <details><summary>How do hooks differ from CI checks? Why have both?</summary>
+    <p>Hooks run <b>inside the agent loop</b>, in milliseconds to seconds, and give the agent immediate feedback, which shortens iterations and stops bad actions before they happen (like deleting a file). CI is the <b>authoritative, tamper-resistant</b> gate after push: hooks can be bypassed on a dev machine, CI can't. Fast local feedback and a central enforcement point.</p></details>
+
+  <details><summary>How do you handle an orchestration where one step's LLM output is wrong but well-formed?</summary>
+    <p>Schemas catch shape, not truth. Add semantic checks: business-rule validation in a deterministic node, a cross-check (re-derive a key value with code), voting or a second-model verification for high-stakes fields, and a human interrupt on high-risk paths. Add the failure as an eval case. Design downstream steps to be idempotent so a corrected re-run is safe.</p></details>
+
+  <!-- =============================================================== -->
+  <h2 id="drills">20. Scenario drills (practice out loud, 3–5 min each)</h2>
+  <details><summary>1. Design an AI-native flow for "add a new endorsement type to the policy API and UI"</summary>
+    <ul>
+      <li>Ticket validation gate: acceptance criteria present, component labeled.</li>
+      <li>Planner (read-only) → plan JSON (schema) → if risk is high, human approval.</li>
+      <li>Tests first (API contract tests and component tests); the test directory is protected from the coder.</li>
+      <li>Coder agent with skills (new endpoint, EF migration, Angular form) → self-verify loop.</li>
+      <li>Parallel reviewers (security, performance, conventions) → summary for the human.</li>
+      <li>CI gates → human approval → merge → feature flag rollout.</li>
+      <li>Metrics captured, and recurring defects fed back into the harness.</li>
+    </ul></details>
+  <details><summary>2. Build an LLM feature: "summarize a claim file for the adjuster"</summary>
+    <ul>
+      <li>Pre-LLM: authZ (adjuster can see this claim), size limits, normalize, redact PII, policy (region model), injection screening on attached documents, budget.</li>
+      <li>Prompt: delimited documents, instructions to cite the source section, structured output (summary, key facts with citations, missing info).</li>
+      <li>Post: schema validation, citation check (cited IDs exist), groundedness check, re-hydrate PII only for the authorized user, HTML-encode.</li>
+      <li>Ops: OpenTelemetry tracing, token metrics, evals on a masked golden set, human feedback buttons, fallback when the model is down.</li>
+    </ul></details>
+  <details><summary>3. Review: the agent generated a 1,200-line PR touching 30 files</summary>
+    <p>Don't review it line by line yet. Check scope against the ticket, then ask the agent (or do it yourself) to split it into vertical slices. Look for unrelated refactors and changed tests. Fix the harness: a plan step with a "max files" constraint, and instructions for smaller increments.</p></details>
+  <details><summary>4. The team's agent keeps using <code>DateTime.Now</code> and <code>double</code> for premiums</summary>
+    <p>Fix it once, at the right layer: add a Roslyn analyzer or banned-API rule (BannedApiAnalyzers with <code>BannedSymbols.txt</code>) so the build fails. Add a line to AGENTS.md so the agent gets it right first time. Add an eval case. The analyzer is the guarantee, the prompt is the optimization.</p></details>
+  <details><summary>5. Live: critique this generated controller</summary>
+    <p>Have a sequence ready: authZ attributes → input validation → async/cancellation → data access (injection, N+1, tracking, paging) → error handling (ProblemDetails, no swallowing) → logging (structured, no PII) → response shape (DTO, not entity) → tests. Say what you'd change <i>and why</i>, and rank by severity.</p></details>
+  <details><summary>6. Leadership wants "100% AI-generated code". How do you respond?</summary>
+    <p>Reframe it: the goal is faster delivery at equal or better quality. I'd agree on outcome metrics (lead time, change failure, defects), start with high-fit work (CRUD, tests, migrations, docs, upgrades), keep humans accountable for design and acceptance, and invest in the harness and evals so the percentage rises safely and visibly.</p></details>
+
+  <!-- =============================================================== -->
+  <h2 id="ask">21. Questions to ask them</h2>
+  <ul>
+    <li>How are the <b>AI Factory</b> and <b>SDLC Factory</b> organized? Which CodeMie assistants and workflows does the team use day to day, and who maintains them?</li>
+    <li>Which coding agents run through the CodeMie CLI here (Claude Code, Copilot, Codex…), and with which models?</li>
+    <li>How do you measure whether AI-generated code is good: acceptance rate, defect escape, evals?</li>
+    <li>What is the review and acceptance process for generated code? Is there a Definition of Done specific to AI-assisted work?</li>
+    <li>What guardrails exist today for client data (PII) in prompts and data sources?</li>
+    <li>How do assets get into the <b>Marketplace</b>, and who vets them?</li>
+    <li>What does the legacy estate look like (.NET Framework, WebForms, WCF, stored procedures), and what is the modernization path on Azure?</li>
+    <li>How is work split across the cross-border teams? What do design reviews and handoffs look like?</li>
+  </ul>
+
+  <!-- =============================================================== -->
+  <h2 id="sources">22. Sources</h2>
+  <ul>
+    <li><a href="https://docs.codemie.ai/user-guide/getting-started/glossary">CodeMie glossary</a> ·
+        <a href="https://docs.codemie.ai/user-guide/getting-started/codemie-capabilities">capabilities</a> ·
+        <a href="https://docs.codemie.ai/user-guide/workflows/workflows-overview">workflows overview</a> ·
+        <a href="https://docs.codemie.ai/user-guide/workflows/configuration/configuration-reference">workflow configuration reference</a> ·
+        <a href="https://docs.codemie.ai/user-guide/workflows/configuration/advanced-features">advanced features</a> ·
+        <a href="https://docs.codemie.ai/user-guide/workflows/configuration/best-practices/">best practices</a></li>
+    <li><a href="https://docs.codemie.ai/user-guide/codemie-cli/">CodeMie CLI</a> ·
+        <a href="https://docs.codemie.ai/user-guide/codemie-cli/skills-integration/">CLI skills integration</a> ·
+        <a href="https://docs.codemie.ai/user-guide/codemie-cli/enable-analytics/">CLI analytics</a> ·
+        <a href="https://docs.codemie.ai/user-guide/skills/skills-overview/">skills overview</a> ·
+        <a href="https://docs.codemie.ai/user-guide/workflows/marketplace-overview/">workflow marketplace</a> ·
+        <a href="https://docs.codemie.ai/user-guide/workflows/marketplace-publishing/">marketplace publishing</a></li>
+    <li><a href="https://github.com/codemie-ai/codemie-code">codemie-ai/codemie-code</a> (README, docs/HOOKS.md, docs/SKILLS.md, docs/PLUGINS.md)</li>
+    <li><a href="https://epam.com/services/artificial-intelligence/epam-ai-run-tm">EPAM AI/Run™</a> ·
+        <a href="https://www.epam.com/insights/ai/blogs/codemie-to-enable-ai-native-software-delivery">CodeMie to enable AI-native software delivery</a> ·
+        <a href="https://www.epam.com/insights/ai/blogs/designing-context-aware-sdlc-agents-at-enterprise-scale-integration-and-orchestration-lessons-from-cursor-aws-bedrock-n8n-and-codemie">Designing context-aware SDLC agents at enterprise scale</a></li>
+    <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic: Building effective agents</a> ·
+        <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering</a> ·
+        <a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing tools for agents</a> ·
+        <a href="https://docs.claude.com/en/docs/claude-code/hooks">Claude Code hooks</a> ·
+        <a href="https://agentskills.io">Agent Skills</a> · <a href="https://agents.md">AGENTS.md</a></li>
+    <li><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM Applications 2025</a> ·
+        <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">The lethal trifecta</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai">Microsoft.Extensions.AI</a> ·
+        <a href="https://learn.microsoft.com/en-us/agent-framework/overview/">Microsoft Agent Framework</a> ·
+        <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection">Prompt Shields</a> ·
+        <a href="https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities">APIM GenAI gateway</a></li>
+  </ul>
+  <p class="muted">CodeMie releases often, and the docs and the CLI README differ in places (agent lists, desktop app platforms). Items tagged "verify" were not confirmed in current docs. Check them before quoting exact names in the interview.</p>
+</main>
+</body>
+</html>
